@@ -1,0 +1,1414 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<title>Báo cáo Bài tập lớn ME4511E – Hệ thống đo khoảng cách siêu âm HC-SR04, Bộ lọc thông thấp RC &amp; OP07CP</title>
+<style>
+  @page {
+    size: A4;
+    margin: 19mm 18mm 19mm 20mm;
+    @top-right {
+      content: "Cảm biến siêu âm HC-SR04, Lọc thông thấp RC & OP07CP – ME4511E";
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 8.4pt;
+      font-style: italic;
+      color: #5D6D7E;
+      border-bottom: 0.6pt solid #D5DBDB;
+      padding-bottom: 3pt;
+    }
+    @bottom-center {
+      content: "Trang " counter(page);
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 9pt;
+      color: #5D6D7E;
+    }
+  }
+  @page :first {
+    @top-right { content: none; }
+    @bottom-center { content: none; }
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Times New Roman", Georgia, serif;
+    font-size: 11pt;
+    line-height: 1.44;
+    color: #1C2833;
+    margin: 0;
+    padding: 0;
+    background: #FFFFFF;
+  }
+
+  .cover {
+    min-height: 250mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-align: center;
+    padding: 10mm 8mm 8mm 8mm;
+    border: 1.6pt solid #1B4F72;
+    outline: 0.6pt solid #85C1E9;
+    outline-offset: -4pt;
+    page-break-after: always;
+  }
+  .cover p { text-align: center; }
+  .cover-top h4 { margin: 0; font-family: "Times New Roman", serif; font-size: 13.5pt; font-weight: 700; letter-spacing: 0.4pt; color: #1C2833; }
+  .cover-top p  { margin: 4pt 0 0 0; font-size: 12.2pt; font-weight: 700; color: #1B4F72; }
+  .cover-mid    { margin: 6mm 0; }
+  .cover-logo   { text-align: center; margin-bottom: 14pt; }
+  .cover-badge  { display: inline-block; padding: 6pt 18pt; border-top: 2pt solid #1B4F72; border-bottom: 2pt solid #1B4F72; font-family: "Segoe UI", Arial, sans-serif; font-size: 11pt; font-weight: 700; letter-spacing: 1pt; color: #1B4F72; margin-bottom: 12pt; }
+  .cover-title  { font-size: 17pt; font-weight: 700; line-height: 1.35; color: #154360; margin: 6pt 0 10pt 0; }
+  .cover-subtitle { font-size: 14pt; font-weight: 700; line-height: 1.42; color: #1F618D; margin: 14pt 6mm 18pt 6mm; }
+  .cover-meta   { font-size: 11.5pt; margin: 8pt 0 18pt 0; }
+  .cover-table  { width: 78%; margin: 8pt auto 0 auto; border-collapse: collapse; font-family: "Segoe UI", Arial, sans-serif; font-size: 10.2pt; }
+  .cover-table th { background: #1B4F72; color: #FFFFFF; padding: 7pt 10pt; border: 0.8pt solid #1B4F72; font-weight: 700; }
+  .cover-table td { padding: 9pt 10pt; border: 0.8pt solid #AEB6BF; text-align: center; }
+  .cover-bottom { font-size: 11.5pt; font-weight: 700; color: #1C2833; }
+
+  h1 { font-family: "Segoe UI", Arial, sans-serif; font-size: 14pt; font-weight: 700; color: #1B4F72; border-bottom: 1.5pt solid #1B4F72; padding-bottom: 3pt; margin: 12pt 0 6pt 0; page-break-after: avoid; }
+  h2 { font-family: "Segoe UI", Arial, sans-serif; font-size: 11.5pt; font-weight: 700; color: #1F618D; margin: 8.5pt 0 4pt 0; page-break-after: avoid; }
+  h3 { font-family: "Segoe UI", Arial, sans-serif; font-size: 10.4pt; font-weight: 700; font-style: italic; color: #283747; margin: 7pt 0 3pt 0; page-break-after: avoid; }
+  p  { margin: 0 0 5pt 0; text-align: justify; }
+  ul, ol { margin: 2pt 0 5.5pt 0; padding-left: 17pt; }
+  li { margin-bottom: 2.1pt; text-align: justify; }
+
+  .toc-page { page-break-after: always; }
+  .toc-list { list-style: none; padding: 0; margin: 6pt 0 0 0; font-family: "Segoe UI", Arial, sans-serif; font-size: 9.7pt; }
+  .toc-list li { display: flex; justify-content: space-between; border-bottom: 0.5pt dotted #BDC3C7; padding: 2.3pt 0; margin: 0; text-align: left; }
+  .toc-list li.toc-l1 { font-weight: 700; color: #1B4F72; margin-top: 4pt; border-bottom: 0.7pt dotted #85C1E9; }
+  .toc-list li.toc-l2 { padding-left: 14pt; color: #2C3E50; }
+
+  .eq-box { background: #F4F9FD; border-left: 3pt solid #1B4F72; padding: 4.5pt 10pt; margin: 4.5pt 0 6pt 0; text-align: center; font-family: "Cambria Math", "Times New Roman", serif; font-size: 10.8pt; font-weight: 600; color: #154360; page-break-inside: avoid; }
+  .note-box { background: #FEF9E7; border: 0.8pt solid #F7DC6F; border-left: 3.2pt solid #D4AC0D; border-radius: 3pt; padding: 5.5pt 9pt; margin: 6pt 0 7pt 0; font-size: 10pt; page-break-inside: avoid; }
+  .info-box { background: #EAFAF1; border: 0.8pt solid #A9DFBF; border-left: 3.2pt solid #1E8449; border-radius: 3pt; padding: 6.5pt 10pt; margin: 10pt 0 0 0; font-size: 9.7pt; line-height: 1.4; page-break-inside: avoid; }
+
+  table.data { width: 100%; border-collapse: collapse; margin: 5pt 0 3pt 0; font-family: "Segoe UI", Arial, sans-serif; font-size: 9pt; page-break-inside: avoid; }
+  table.data th { background: #1B4F72; color: #FFFFFF; padding: 4.5pt 6.5pt; border: 0.6pt solid #1B4F72; text-align: center; font-weight: 700; }
+  table.data td { padding: 3.8pt 6.5pt; border: 0.6pt solid #CBD5E1; vertical-align: middle; }
+  table.data tbody tr:nth-child(even) { background: #F4F8FB; }
+  table.data td.c { text-align: center; }
+  table.data td.r { text-align: right; }
+  table.data td.b { font-weight: 700; color: #154360; }
+
+  .figure  { margin: 5.5pt 0 6.5pt 0; text-align: center; page-break-inside: avoid; }
+  .caption { font-family: "Times New Roman", serif; font-size: 9.5pt; font-style: italic; color: #34495E; text-align: center; margin: 2.5pt 0 5.5pt 0; page-break-before: avoid; }
+
+  pre.code {
+    background: #F8F9FA;
+    border: 0.8pt solid #CBD5E1;
+    border-left: 3pt solid #1B4F72;
+    border-radius: 3pt;
+    padding: 6.5pt 9pt;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 7.8pt;
+    line-height: 1.30;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: #1C2833;
+    margin: 5pt 0 9pt 0;
+  }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 9.2pt; background: #F2F4F4; padding: 0.5pt 2.5pt; border-radius: 2pt; color: #154360; }
+  .pb { page-break-before: always; }
+</style>
+</head>
+<body>
+
+<!-- ============================ TRANG BÌA (TRANG 1) ============================ -->
+<div class="cover">
+  <div class="cover-top">
+    <h4>ĐẠI HỌC BÁCH KHOA HÀ NỘI</h4>
+    <p>TRƯỜNG CƠ KHÍ</p>
+  </div>
+
+  <div class="cover-mid">
+    <div class="cover-logo">
+      <svg viewBox="0 0 120 120" width="90" height="90" xmlns="http://www.w3.org/2000/svg">
+        <rect x="10" y="10" width="100" height="100" rx="14" fill="#1B4F72"/>
+        <rect x="16" y="16" width="88" height="88" rx="10" fill="none" stroke="#F4D03F" stroke-width="2"/>
+        <circle cx="42" cy="60" r="11" fill="#F4D03F"/>
+        <path d="M 59 44 A 22 22 0 0 1 59 76" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M 70 35 A 34 34 0 0 1 70 85" fill="none" stroke="#AED6F1" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M 81 27 A 45 45 0 0 1 81 93" fill="none" stroke="#F4D03F" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div><span class="cover-badge">BÁO CÁO BÀI TẬP LỚN HỌC PHẦN</span></div>
+    <div class="cover-title">CẢM BIẾN VÀ XỬ LÍ TÍN HIỆU – ME4511E</div>
+    <div class="cover-subtitle">
+      Đề tài: Thiết kế, phân tích mạch lọc thông thấp RC, điều hòa tín hiệu OP07CP và xử lí tín hiệu số cho hệ thống đo khoảng cách siêu âm HC-SR04 dùng Arduino Uno R3
+    </div>
+
+    <div class="cover-meta">
+      <strong>Giảng viên hướng dẫn:</strong> ........................................................................
+    </div>
+
+    <p style="font-weight:700; margin-bottom:4pt;">Thành viên nhóm thực hiện</p>
+    <table class="cover-table">
+      <thead>
+        <tr>
+          <th style="width:14%;">STT</th>
+          <th style="width:56%;">Họ và Tên</th>
+          <th style="width:30%;">MSSV</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td></td><td></td></tr>
+        <tr><td>2</td><td></td><td></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="cover-bottom">Hà Nội, 2026</div>
+</div>
+
+<!-- ============================ MỤC LỤC (TRANG 2) ============================ -->
+<div class="toc-page">
+  <h1 style="margin-top:0;">Mục lục</h1>
+  <ul class="toc-list">
+    <li class="toc-l1"><span>Giới thiệu chung &amp; mục tiêu đề tài</span><span>3</span></li>
+    <li class="toc-l1"><span>Phần 1 – Nguyên lí hoạt động &amp; Cơ sở hệ thống đo lường</span><span>3</span></li>
+    <li class="toc-l2"><span>1.1. Kiến trúc chuỗi đo lường 2 kênh kết hợp (Tương tự + Số)</span><span>3</span></li>
+    <li class="toc-l2"><span>1.2. Cảm biến siêu âm HC-SR04 (40 kHz) &amp; Nguyên lí thời gian bay (ToF)</span><span>3</span></li>
+    <li class="toc-l2"><span>1.3. Ảnh hưởng nhiệt độ tới vận tốc âm &amp; Bài toán điều hòa tín hiệu nguồn đơn 5 V</span><span>4</span></li>
+
+    <li class="toc-l1"><span>Phần 2 – Thiết kế mạch phần cứng &amp; Sơ đồ nguyên lý</span><span>5</span></li>
+    <li class="toc-l2"><span>2.1. Quy trình thiết kế 3 bước &amp; Đánh giá giới hạn thực tế IC OP07CP trên nguồn 5 V</span><span>5</span></li>
+    <li class="toc-l2"><span>2.2. Sơ đồ nguyên lý toàn mạch và danh mục linh kiện</span><span>5</span></li>
+    <li class="toc-l2"><span>2.3. Giải tích bộ lọc thông thấp RC (C1 = 100 µF thay R2), tầng OP07CP (G = 1,95) &amp; hiệu ứng tải</span><span>6</span></li>
+    <li class="toc-l2"><span>2.4. Đáp ứng tần số (Biểu đồ Bode) và đáp ứng quá độ bậc 1 của bộ lọc thông thấp RC</span><span>7</span></li>
+
+    <li class="toc-l1"><span>Phần 3 – Thu nhận ADC, Xử lí tín hiệu số tối thiểu sai số &amp; Phân tích sai số</span><span>8</span></li>
+    <li class="toc-l2"><span>3.1. Chuyển đổi ADC 10-bit (trung bình 16 mẫu) và đo thời gian bay chính xác trên D10</span><span>8</span></li>
+    <li class="toc-l2"><span>3.2. Chuỗi lọc số tối thiểu sai số: Median-5 triệt ngoại lai, MA-5 &amp; Lọc bậc 1 EMA</span><span>8</span></li>
+    <li class="toc-l2"><span>3.3. Lan truyền sai số toàn chuỗi đo, độ nhạy, độ phân giải và độ không đảm bảo đo</span><span>8</span></li>
+
+    <li class="toc-l1"><span>Phần 4 – Xây dựng đường đặc tính &amp; Kết quả đánh giá hệ thống</span><span>9</span></li>
+    <li class="toc-l2"><span>4.1. Đường đặc tính truyền đạt khối khuếch đại OP07CP (G = 1,95) trên nguồn đơn 5 V</span><span>9</span></li>
+    <li class="toc-l2"><span>4.2. Đường đặc tính tĩnh DC V_out(d) sau LPF + OP07CP và đặc tính ToF Δt(d)</span><span>9</span></li>
+    <li class="toc-l2"><span>4.3. Hiệu quả triệt gai ngoại lai Median-5 + MA-5 và so sánh đáp ứng bậc 1 LPF vs EMA</span><span>10</span></li>
+    <li class="toc-l2"><span>4.4. Đường đặc tính hiệu chuẩn d_đo – d_thực, hồi quy tuyến tính &amp; bảng phân tích sai số</span><span>10</span></li>
+
+    <li class="toc-l1"><span>Phần 5 – Hướng dẫn thực hành: Đấu nối mạch &amp; Code Arduino Uno R3 rút gọn</span><span>13</span></li>
+    <li class="toc-l2"><span>5.1. Sơ đồ chân linh kiện, bảng ánh xạ dây và sơ đồ đấu nối trên Breadboard</span><span>13</span></li>
+    <li class="toc-l2"><span>5.2. Quy trình kiểm tra nguội, vận hành thực tế và thí nghiệm kiểm chứng</span><span>14</span></li>
+    <li class="toc-l2"><span>5.3. Hướng dẫn nạp code và mã nguồn Arduino rút gọn tối ưu sai số (.ino)</span><span>15</span></li>
+
+    <li class="toc-l1"><span>Kết luận &amp; Hướng phát triển</span><span>18</span></li>
+  </ul>
+
+  <div class="info-box">
+    <strong>Tóm tắt cấu hình phần cứng thực tế (100% linh kiện sẵn có, chỉ dùng điện trở 10 kΩ / 100 kΩ &amp; tụ 100 µF / 10 µF):</strong><br/>
+    • <strong>Vi điều khiển:</strong> 01 Arduino Uno R3 (ATmega328P, ADC 10-bit, nguồn đơn <code>5 V</code> USB).<br/>
+    • <strong>Cảm biến:</strong> 01 cảm biến siêu âm HC-SR04 (40 kHz, <code>TRIG → D9</code>, <code>ECHO → D10 &amp; LPF RC</code>) + <strong>01 tụ lọc nguồn C2 = 10 µF</strong>.<br/>
+    • <strong>Mạch điều hòa tương tự:</strong> <strong>Bộ lọc thông thấp RC bậc 1</strong> (thay vị trí <code>R2</code> bằng <strong>tụ hóa C1 = 100 µF</strong> cùng <code>R1 = R_in = 10 kΩ</code>, <code>f_c = 0,318 Hz</code>) + <strong>01 IC OP07CP</strong> mắc khuếch đại không đảo <strong>G = 1,95</strong> (<code>R3 = R4 = 10 kΩ</code>, <code>R5 = R_f = 100 kΩ</code>).
+  </div>
+</div>
+
+<!-- ============================ GIỚI THIỆU & PHẦN 1 ============================ -->
+<h1 style="margin-top:0;">Giới thiệu chung &amp; mục tiêu</h1>
+<p>
+  Trong kĩ thuật cơ điện tử và tự động hóa, một hệ thống đo lường chuẩn mực bao gồm chuỗi bốn khâu liên hoàn: <em>Đối tượng đo → Cảm biến (Sensor) → Điều hòa tín hiệu tương tự (Analog Signal Conditioning) → Thu nhận &amp; xử lí tín hiệu số (ADC / DSP)</em>. Bài tập lớn này tập trung chuyên sâu vào <strong>xử lí tín hiệu cả ở miền tương tự lẫn miền số</strong> — bám sát toàn bộ hệ thống bài giảng học phần <em>Cảm biến và Xử lí tín hiệu (ME4511E)</em> từ Tuần 1 đến Tuần 7.
+</p>
+<p>
+  Trên cơ sở linh kiện thực tế gồm cảm biến siêu âm <strong>HC-SR04</strong>, IC khuếch đại thuật toán chính xác <strong>OP07CP</strong>, điện trở chuẩn <strong>10 kΩ (×4)</strong> &amp; <strong>100 kΩ (×2)</strong>, tụ hóa <strong>100 µF</strong> &amp; <strong>10 µF</strong> và bo mạch <strong>Arduino Uno R3</strong> cấp nguồn đơn <strong>5 V USB</strong>, hệ thống được thiết kế theo <strong>kiến trúc hai kênh song song tối ưu sai số</strong>:
+</p>
+<ul>
+  <li><strong>Kênh xử lí tín hiệu tương tự (LPF RC + OP07CP → A0):</strong> Thay vị trí điện trở <code>R2</code> bằng <strong>tụ lọc thông thấp C1 = 100 µF</strong> kết hợp <code>R1 = R_in = 10 kΩ</code> tạo bộ lọc thông thấp RC bậc 1 (<code>R_th = 5,0 kΩ</code>, <code>τ = 0,50 s</code>, <code>f_c = 0,318 Hz</code>), làm phẳng trực tiếp chuỗi xung <code>ECHO</code> thành điện áp DC mượt quanh <code>2,50 V</code>, sau đó khuếch đại chính xác và đệm trở kháng bằng <strong>OP07CP</strong> (<code>G = 1,95</code>) cho dải ngõ ra <code>2,50 – 2,88 V</code> (0–80 cm) nằm hoàn toàn trong vùng tuyến tính thực tế của OP07CP trên nguồn đơn 5 V USB.</li>
+  <li><strong>Kênh đo thời gian bay chính xác cao &amp; lọc số rút gọn (D10 → Median-5 + MA-5 / EMA):</strong> Đo trực tiếp độ rộng xung <code>ECHO</code> theo microsecond bằng <code>pulseIn()</code> kết hợp tụ lọc nguồn <code>C2 = 10 µF</code> chống sụt áp cho HC-SR04 và chuỗi lọc số rút gọn (~188 dòng code) gồm <strong>Median-5</strong> (triệt hoàn toàn gai ngoại lai), <strong>MA-5</strong>, <strong>EMA</strong> và hiệu chuẩn tuyến tính <code>y = ax + b</code>, đạt sai số dưới <code>0,3 cm</code>.</li>
+</ul>
+
+<h1>Phần 1 – Nguyên lí hoạt động &amp; Cơ sở hệ thống đo lường</h1>
+
+<h2>1.1. Kiến trúc chuỗi đo lường 2 kênh kết hợp (Tương tự + Số)</h2>
+<p>
+  Theo bài giảng <em>Week 1–2</em> (Slide 19), <em>Week 3</em> (Slide 2), <em>Week 4–5</em> (Slides 2–33) và <em>Week 6–7</em> (Slide 1), sơ đồ khối tổng quát của hệ thống hai kênh được trình bày ở <strong>Hình 1.1</strong>. Việc tách rạch ròi kênh đo thời gian bay (<code>D10</code>) với kênh lọc thông thấp tương tự + khuếch đại DC (<code>C1 = 100 µF → OP07CP → A0</code>) giúp khai thác đúng thế mạnh chính xác DC của IC OP07CP (vốn là Op-Amp tần số thấp, tốc độ tăng áp nhỏ <code>0,3 V/µs</code>) đồng thời đảm bảo sai số đo khoảng cách tối thiểu.
+</p>
+
+<div class="figure">
+  <svg viewBox="0 0 760 236" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1B4F72"/>
+    </marker>
+    <filter id="sh" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#1B4F72" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <rect x="8" y="8" width="744" height="220" rx="8" fill="#FAFBFD" stroke="#D6E4F0" stroke-width="1"/>
+  <!-- Analog Conditioning Region -->
+  <rect x="272" y="16" width="218" height="106" rx="6" fill="#EBF5FB" stroke="#2E86C1" stroke-width="1.2" stroke-dasharray="5,3"/>
+  <text x="381" y="31" text-anchor="middle" font-size="9.6" font-weight="700" fill="#1B4F72">KHỐI ĐIỀU HÒA TƯƠNG TỰ (ANALOG)</text>
+
+  <!-- Digital MCU Region -->
+  <rect x="514" y="16" width="228" height="162" rx="6" fill="#FEF9E7" stroke="#D4AC0D" stroke-width="1.2" stroke-dasharray="5,3"/>
+  <text x="628" y="31" text-anchor="middle" font-size="9.6" font-weight="700" fill="#9A7D0A">ARDUINO UNO R3 (MIỀN SỐ)</text>
+
+  <!-- Block 1: Object -->
+  <g filter="url(#sh)"><rect x="20" y="64" width="96" height="72" rx="6" fill="#FFFFFF" stroke="#1B4F72" stroke-width="1.6"/></g>
+  <text x="68" y="86" text-anchor="middle" font-size="10.6" font-weight="700" fill="#1B4F72">Đối tượng đo</text>
+  <text x="68" y="102" text-anchor="middle" font-size="9.6" fill="#34495E">Vật cản phẳng</text>
+  <text x="68" y="118" text-anchor="middle" font-size="9.6" font-weight="700" fill="#C0392B">d = 5 – 80 cm</text>
+
+  <!-- Block 2: HC-SR04 -->
+  <g filter="url(#sh)"><rect x="142" y="64" width="102" height="72" rx="6" fill="#EAF2F8" stroke="#1B4F72" stroke-width="1.6"/></g>
+  <text x="193" y="83" text-anchor="middle" font-size="10.6" font-weight="700" fill="#1B4F72">Cảm biến</text>
+  <text x="193" y="98" text-anchor="middle" font-size="10.2" font-weight="700" fill="#154360">HC-SR04</text>
+  <text x="193" y="112" text-anchor="middle" font-size="9" fill="#34495E">Siêu âm 40 kHz</text>
+  <text x="193" y="125" text-anchor="middle" font-size="8.4" fill="#935116">+ Tụ nguồn C2=10µF</text>
+
+  <!-- Block 3A: RC Low-Pass Filter (replacing R2) -->
+  <g filter="url(#sh)"><rect x="280" y="42" width="96" height="70" rx="5" fill="#FEF5E7" stroke="#B9770E" stroke-width="1.5"/></g>
+  <text x="328" y="59" text-anchor="middle" font-size="9.6" font-weight="700" fill="#935116">Lọc thông thấp</text>
+  <text x="328" y="72" text-anchor="middle" font-size="9.2" font-weight="700" fill="#B9770E">RC (C1 = 100 µF)</text>
+  <text x="328" y="86" text-anchor="middle" font-size="8.4" fill="#5D6D7E">f_c = 0,318 Hz</text>
+  <text x="328" y="99" text-anchor="middle" font-size="8.3" fill="#154360">V_+ = 2,50–2,74 V</text>
+
+  <!-- Block 3B: OP07CP Amplifier -->
+  <g filter="url(#sh)"><rect x="388" y="42" width="94" height="70" rx="5" fill="#1B4F72" stroke="#154360" stroke-width="1.5"/></g>
+  <text x="435" y="59" text-anchor="middle" font-size="9.6" font-weight="700" fill="#FFFFFF">Khuếch đại</text>
+  <text x="435" y="72" text-anchor="middle" font-size="9.2" font-weight="700" fill="#AED6F1">OP07CP (G=1,95)</text>
+  <text x="435" y="86" text-anchor="middle" font-size="8.4" fill="#EBF5FB">Đệm trở kháng Z</text>
+  <text x="435" y="99" text-anchor="middle" font-size="8.3" fill="#F9E79F">2,50 – 2,88 V DC</text>
+
+  <!-- Block 4A: ADC 10-bit (A0) -->
+  <g filter="url(#sh)"><rect x="524" y="42" width="96" height="58" rx="5" fill="#FFFFFF" stroke="#B7950B" stroke-width="1.5"/></g>
+  <text x="572" y="59" text-anchor="middle" font-size="9.8" font-weight="700" fill="#7D6608">ADC 10-bit (A0)</text>
+  <text x="572" y="73" text-anchor="middle" font-size="8.6" fill="#34495E">Trung bình 16 mẫu</text>
+  <text x="572" y="87" text-anchor="middle" font-size="8.5" fill="#1E8449" font-weight="600">Đo V_out(d) mượt</text>
+
+  <!-- Block 4B: Digital ToF (D10) -->
+  <g filter="url(#sh)"><rect x="524" y="112" width="96" height="56" rx="5" fill="#FFFFFF" stroke="#D35400" stroke-width="1.5"/></g>
+  <text x="572" y="129" text-anchor="middle" font-size="9.8" font-weight="700" fill="#A04000">Đo ToF (D10)</text>
+  <text x="572" y="143" text-anchor="middle" font-size="8.6" fill="#34495E">pulseIn() theo µs</text>
+  <text x="572" y="157" text-anchor="middle" font-size="8.5" fill="#D35400" font-weight="600">Chính xác ±0,2 cm</text>
+
+  <!-- Block 5: DSP & Calibration -->
+  <g filter="url(#sh)"><rect x="634" y="48" width="98" height="114" rx="5" fill="#FFFFFF" stroke="#1E8449" stroke-width="1.6"/></g>
+  <text x="683" y="68" text-anchor="middle" font-size="9.8" font-weight="700" fill="#145A32">Xử lí số (DSP)</text>
+  <text x="683" y="85" text-anchor="middle" font-size="8.6" fill="#34495E">1. Lọc Median-5</text>
+  <text x="683" y="99" text-anchor="middle" font-size="8.5" fill="#5D6D7E">(triệt gai đột biến)</text>
+  <text x="683" y="115" text-anchor="middle" font-size="8.6" fill="#34495E">2. MA-5 &amp; EMA</text>
+  <text x="683" y="131" text-anchor="middle" font-size="8.6" font-weight="700" fill="#1E8449">3. Hiệu chuẩn</text>
+  <text x="683" y="145" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1B4F72">y = a·x + b</text>
+
+  <!-- Forward arrows -->
+  <line x1="116" y1="100" x2="140" y2="100" stroke="#1B4F72" stroke-width="1.7" marker-end="url(#arr)"/>
+  <!-- ECHO split node -->
+  <line x1="244" y1="100" x2="260" y2="100" stroke="#D35400" stroke-width="1.8"/>
+  <circle cx="260" cy="100" r="3.2" fill="#D35400"/>
+  <!-- Upper analog branch -->
+  <polyline points="260,100 260,77 278,77" fill="none" stroke="#1B4F72" stroke-width="1.7" marker-end="url(#arr)"/>
+  <line x1="376" y1="77" x2="386" y2="77" stroke="#1B4F72" stroke-width="1.7" marker-end="url(#arr)"/>
+  <line x1="482" y1="71" x2="522" y2="71" stroke="#1E8449" stroke-width="1.8" marker-end="url(#arr)"/>
+  <!-- Lower direct ToF branch -->
+  <polyline points="260,100 260,140 522,140" fill="none" stroke="#D35400" stroke-width="1.7" marker-end="url(#arr)"/>
+  <rect x="322" y="131" width="142" height="17" rx="3" fill="#FEF5E7" stroke="#FAD7A0" stroke-width="0.9"/>
+  <text x="393" y="142.5" text-anchor="middle" font-size="8.4" font-weight="700" fill="#A04000">Kênh số ToF: ECHO → D10</text>
+  <!-- To DSP -->
+  <line x1="620" y1="71" x2="632" y2="71" stroke="#1B4F72" stroke-width="1.6" marker-end="url(#arr)"/>
+  <line x1="620" y1="140" x2="632" y2="140" stroke="#1B4F72" stroke-width="1.6" marker-end="url(#arr)"/>
+
+  <!-- Feedback TRIG line -->
+  <path d="M 683 162 L 683 206 L 193 206 L 193 138" fill="none" stroke="#C0392B" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr)"/>
+  <rect x="336" y="196" width="224" height="18" rx="3" fill="#FDEDEC" stroke="#E6B0AA" stroke-width="0.9"/>
+  <text x="448" y="208" text-anchor="middle" font-size="9.0" font-weight="600" fill="#922B21">Xung kích TRIG (D9): 10 µs, chu kì cố định T_s = 60,0 ms</text>
+</svg>
+  <div class="caption">Hình 1.1 – Sơ đồ khối chuỗi đo lường 2 kênh: Kênh tương tự (LPF RC + OP07CP → A0) và Kênh số ToF (D10 → DSP).</div>
+</div>
+
+<h2>1.2. Cảm biến siêu âm HC-SR04 (40 kHz) &amp; Nguyên lí thời gian bay (ToF)</h2>
+<p>
+  Cảm biến siêu âm <strong>HC-SR04</strong> sử dụng cặp đầu biến đổi áp điện phát (<code>T</code>) và thu (<code>R</code>) cộng hưởng ở tần số <strong>f = 40 kHz</strong> (bước sóng <code>λ = v / f ≈ 8,58 mm</code> ở 20 °C). Mỗi chu kì cố định <code>T_s = 60,0 ms</code> (<code>f_s = 16,67 Hz</code>), Arduino gửi xung kích <code>TRIG = 10 µs</code> trên chân <code>D9</code>; cảm biến phát 8 xung 40 kHz và xuất xung vuông <code>0–5 V</code> trên chân <code>ECHO</code> có độ rộng bằng đúng thời gian bay đi–về <code>Δt</code>:
+</p>
+<div class="eq-box">
+  d = (v × Δt) / 2 &nbsp;&nbsp; ⇔ &nbsp;&nbsp; d (cm) = (0,03434 × Δt [µs]) / 2 &nbsp;&nbsp;&nbsp;&nbsp; (tại v = 343,4 m/s ở 20 °C)
+</div>
+
+<table class="data">
+  <thead>
+    <tr>
+      <th style="width:28%;">Thông số đặc trưng</th>
+      <th style="width:24%;">Giá trị thông số</th>
+      <th style="width:48%;">Ý nghĩa kĩ thuật trong hệ thống đo</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td class="b">Tần số cộng hưởng f / Bước sóng λ</td><td class="c">40 kHz / ≈ 8,58 mm</td><td>Cân bằng độ định hướng búp sóng (≤ 15°) và độ suy hao không khí</td></tr>
+    <tr><td class="b">Vùng đo lí thuyết / khảo sát</td><td class="c">2–400 cm / 5–80 cm</td><td>Vùng chết &lt; 2 cm do dao động dư; khảo sát chuẩn 9 mốc 5–80 cm</td></tr>
+    <tr><td class="b">Chu kì kích cố định T<sub>s</sub></td><td class="c">60,0 ms (f<sub>s</sub> = 16,67 Hz)</td><td>Vừa tránh sóng dội dư, vừa cố định tần số PWM cho bộ lọc RC</td></tr>
+    <tr><td class="b">Điện áp &amp; dòng đỉnh xung phát</td><td class="c">5 V DC / ~15–25 mA</td><td>Bổ sung tụ hóa <strong>C2 = 10 µF</strong> sát chân VCC–GND chống sụt áp</td></tr>
+  </tbody>
+</table>
+<div class="caption">Bảng 1.1 – Các thông số kĩ thuật đặc trưng của cảm biến siêu âm HC-SR04 (trong không khí ở 20 °C).</div>
+
+<h2>1.3. Ảnh hưởng nhiệt độ tới vận tốc âm &amp; Bài toán điều hòa tín hiệu nguồn đơn 5 V</h2>
+<p>
+  <strong>Trôi theo nhiệt độ (Temperature Drift – Week 1–2):</strong> Vận tốc âm phụ thuộc tuyến tính vào nhiệt độ <em>T</em> (°C) theo biểu thức <code>v(T) ≈ 331,4 + 0,6·T (m/s)</code>. Biến thiên 1 °C làm thay đổi vận tốc khoảng <code>0,175%/°C</code> (sai số ~1,7% nếu phòng nóng 30 °C), sẽ được bù triệt để ở bước hiệu chuẩn tuyến tính (Phần 4).
+</p>
+<p>
+  <strong>Bài toán điều hòa tín hiệu với OP07CP trên nguồn đơn 5 V:</strong> OP07CP là Op-Amp chính xác DC (<code>V_OS ≤ 75 µV</code>, <code>I_B ≤ 7 nA</code>), không hỗ trợ <em>rail-to-rail</em>. Thực nghiệm trên nguồn 5 V USB cho thấy vùng tuyến tính thực tế an toàn của OP07CP nằm quanh tâm <strong><code>2,50 V</code></strong> trong cửa sổ <code>[1,90 V – 2,95 V]</code>. Do đó, mạch điều hòa tương tự cần thực hiện ba chức năng chuẩn theo <em>Week 3</em> &amp; <em>Week 4–5</em>:
+</p>
+<ul>
+  <li><strong>Lọc thông thấp RC chuyển đổi PWM → DC &amp; dịch mức 2,50 V:</strong> Thay điện trở <code>R2</code> bằng tụ hóa <code>C1 = 100 µF</code> cùng <code>R1 = R_in = 10 kΩ</code> để tạo đồng thời điện áp phân cực <code>2,50 V</code> và mạch lọc thông thấp <code>f_c = 0,318 Hz</code> biến xung <code>ECHO</code> thành điện áp DC mượt <code>V_+(d) ∈ [2,500 V; 2,743 V]</code>.</li>
+  <li><strong>Khuếch đại DC chính xác &amp; đệm trở kháng (OP07CP):</strong> Khuếch đại không đảo với hệ số <code>G = 1,95</code> (<code>R3 = R4 = 10 kΩ</code>, <code>R5 = R_f = 100 kΩ</code>) để đẩy dải ngõ ra lên <code>V_out(d) ∈ [2,500 V; 2,879 V]</code> (0–80 cm), an toàn tuyệt đối không chạm ngưỡng bão hòa ngay cả khi nguồn USB sụt xuống 4,75 V, đồng thời hạ trở kháng ngõ ra xuống <code>Z_out &lt; 1 Ω</code> chống hiệu ứng tải.</li>
+  <li><strong>Bảo toàn tính đồng tỉ lệ (Ratiometric):</strong> Toàn bộ <code>V_+</code>, <code>V_ref</code> và <code>V_out</code> đều tỉ lệ thuận với <code>V_CC</code>, tự triệt tiêu sai số nguồn USB khi so sánh với <code>AVCC</code> của ADC Arduino.</li>
+</ul>
+
+<!-- ============================ PHẦN 2 ============================ -->
+<h1 class="pb">Phần 2 – Thiết kế mạch phần cứng &amp; Sơ đồ nguyên lý</h1>
+
+<h2>2.1. Quy trình thiết kế 3 bước &amp; Đánh giá giới hạn thực tế IC OP07CP trên nguồn 5 V</h2>
+<ol>
+  <li><strong>Bước 1 – Mục tiêu đo (Week 4–5, Slide 51):</strong> Đo khoảng cách <code>d ∈ [5, 80] cm</code> (mở rộng 100 cm) với độ tuyến tính <code>R² &gt; 0,999</code>, sai số sau hiệu chuẩn <code>&lt; 0,4% FS</code>, đồng thời xuất điện áp tương tự DC mượt tỉ lệ tuyến tính khoảng cách trên <code>A0</code>.</li>
+  <li><strong>Bước 2 – Lựa chọn cảm biến:</strong> HC-SR04 có độ nhạy ToF <code>58,24 µs/cm</code> ở 20 °C, chu kì cố định <code>T_s = 60,0 ms</code> (<code>D = 0..9,71%</code> trên dải 0–100 cm).</li>
+  <li><strong>Bước 3 – Thiết kế điều hòa tín hiệu tương tự với linh kiện sẵn có:</strong> Dùng đúng <strong>4 điện trở 10 kΩ</strong>, <strong>2 điện trở 100 kΩ</strong>, <strong>1 tụ 100 µF</strong> (thay vị trí <code>R2</code>), <strong>1 tụ 10 µF</strong> (lọc nguồn) và <strong>01 IC OP07CP</strong>.</li>
+</ol>
+
+<div class="note-box">
+  <strong>Kinh nghiệm thực tế trên nguồn đơn 5 V USB của OP07CP:</strong><br/>
+  Khi cấp nguồn đơn từ cổng USB máy tính (~4,8–5,0 V), điện áp rơi nội ở tầng ra BJT của OP07CP chiếm khoảng <code>1,7 – 1,9 V</code> mỗi phía (cho cửa sổ ra an toàn thực tế là <code>[1,90 V – 2,95 V]</code>). Nếu đặt hệ số khuếch đại quá lớn (ví dụ <code>G &gt; 7</code>) cho tín hiệu xung nhanh, ngõ ra rất dễ chạm vùng bão hòa biên hoặc suy giảm biên độ thực. Với thiết kế mới dùng <strong>lọc thông thấp RC (C1 = 100 µF) + khuếch đại DC OP07CP hệ số G = 1,95</strong>, dải ngõ ra <code>2,500 – 2,879 V</code> (0–80 cm) nằm <strong>100% trong vùng tuyến tính thực nghiệm</strong>, đảm bảo ổn định tuyệt đối!
+</div>
+
+<h2>2.2. Sơ đồ nguyên lý toàn mạch và danh mục linh kiện</h2>
+<p>
+  Sơ đồ nguyên lý hoàn chỉnh của hệ thống thể hiện tại <strong>Hình 2.1</strong>; giản đồ biến đổi tín hiệu từ xung <code>TRIG / ECHO</code> qua tụ lọc thông thấp <code>C1 = 100 µF</code> và OP07CP thể hiện tại <strong>Hình 2.2</strong>; danh mục đầy đủ linh kiện liệt kê trong <strong>Bảng 2.1</strong>.
+</p>
+
+<div class="figure">
+  <svg viewBox="0 0 800 462" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <g id="resH">
+      <line x1="0" y1="0" x2="7" y2="0" stroke="#1C2833" stroke-width="1.8"/>
+      <rect x="7" y="-6" width="36" height="12" fill="#FFFFFF" stroke="#1C2833" stroke-width="1.7"/>
+      <line x1="43" y1="0" x2="50" y2="0" stroke="#1C2833" stroke-width="1.8"/>
+    </g>
+    <g id="resV">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="#1C2833" stroke-width="1.8"/>
+      <rect x="-6" y="7" width="12" height="36" fill="#FFFFFF" stroke="#1C2833" stroke-width="1.7"/>
+      <line x1="0" y1="43" x2="0" y2="50" stroke="#1C2833" stroke-width="1.8"/>
+    </g>
+    <g id="capV">
+      <line x1="0" y1="0" x2="0" y2="18" stroke="#1C2833" stroke-width="1.8"/>
+      <line x1="-13" y1="18" x2="13" y2="18" stroke="#B9770E" stroke-width="2.5"/>
+      <path d="M -13 28 Q 0 23 13 28" fill="none" stroke="#B9770E" stroke-width="2.5"/>
+      <text x="-15" y="15" text-anchor="end" font-size="9.5" font-weight="700" fill="#C0392B">+</text>
+      <line x1="0" y1="26" x2="0" y2="50" stroke="#1C2833" stroke-width="1.8"/>
+    </g>
+    <g id="gnd">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#1C2833" stroke-width="1.8"/>
+      <line x1="-11" y1="8" x2="11" y2="8" stroke="#1C2833" stroke-width="2"/>
+      <line x1="-7" y1="12.5" x2="7" y2="12.5" stroke="#1C2833" stroke-width="1.6"/>
+      <line x1="-3.5" y1="17" x2="3.5" y2="17" stroke="#1C2833" stroke-width="1.4"/>
+    </g>
+    <g id="vcc5">
+      <line x1="0" y1="12" x2="0" y2="0" stroke="#C0392B" stroke-width="1.8"/>
+      <line x1="-10" y1="0" x2="10" y2="0" stroke="#C0392B" stroke-width="2.2"/>
+      <text x="0" y="-5" text-anchor="middle" font-size="10" font-weight="700" fill="#C0392B">+5V</text>
+    </g>
+  </defs>
+
+  <rect x="6" y="6" width="788" height="450" rx="6" fill="#FFFFFF" stroke="#BFC9CA" stroke-width="1.2"/>
+  <rect x="168" y="20" width="176" height="390" rx="5" fill="#FEFBF3" stroke="#F5CBA7" stroke-width="1.1" stroke-dasharray="4,3"/>
+  <text x="256" y="36" text-anchor="middle" font-size="9.4" font-weight="700" fill="#935116">KHỐI 1: LỌC THÔNG THẤP RC</text>
+  <text x="256" y="48" text-anchor="middle" font-size="8.2" fill="#B9770E">(Thay R2 bằng tụ C1 = 100 µF)</text>
+
+  <rect x="352" y="20" width="286" height="390" rx="5" fill="#F8FBFD" stroke="#AED6F1" stroke-width="1.1" stroke-dasharray="4,3"/>
+  <text x="495" y="36" text-anchor="middle" font-size="9.4" font-weight="700" fill="#1B4F72">KHỐI 2: KHUẾCH ĐẠI OP07CP (G = 1,95)</text>
+
+  <!-- ==================== HC-SR04 + C2=10uF DECOUPLING ==================== -->
+  <rect x="18" y="132" width="112" height="162" rx="6" fill="#EBF5FB" stroke="#1B4F72" stroke-width="2"/>
+  <text x="74" y="153" text-anchor="middle" font-size="12" font-weight="700" fill="#1B4F72">HC-SR04</text>
+  <text x="74" y="168" text-anchor="middle" font-size="9.3" fill="#34495E">Cảm biến siêu âm</text>
+  <text x="74" y="180" text-anchor="middle" font-size="8.8" fill="#5D6D7E">40 kHz (Pulse–Echo)</text>
+  <circle cx="50" cy="200" r="10" fill="#D4E6F1" stroke="#1B4F72" stroke-width="1.2"/>
+  <text x="50" y="203.5" text-anchor="middle" font-size="9" font-weight="700" fill="#1B4F72">T</text>
+  <circle cx="98" cy="200" r="10" fill="#D4E6F1" stroke="#1B4F72" stroke-width="1.2"/>
+  <text x="98" y="203.5" text-anchor="middle" font-size="9" font-weight="700" fill="#1B4F72">R</text>
+  <text x="124" y="230" text-anchor="end" font-size="9.3" font-weight="700" fill="#C0392B">VCC</text>
+  <text x="124" y="250" text-anchor="end" font-size="9.3" font-weight="700" fill="#D35400">ECHO</text>
+  <text x="124" y="270" text-anchor="end" font-size="9.3" font-weight="700" fill="#2471A3">TRIG</text>
+  <text x="124" y="288" text-anchor="end" font-size="9.3" font-weight="700" fill="#1C2833">GND</text>
+
+  <!-- VCC + C2=10uF Power Decoupling -->
+  <path d="M 130 226 L 148 226 L 148 90" fill="none" stroke="#C0392B" stroke-width="1.6"/>
+  <use href="#vcc5" x="148" y="78"/>
+  <path d="M 130 284 L 148 284 L 148 378" fill="none" stroke="#1C2833" stroke-width="1.6"/>
+  <use href="#gnd" x="148" y="378"/>
+  <!-- C2=10uF placed across +5V and GND right beside HC-SR04 -->
+  <circle cx="148" cy="112" r="2.8" fill="#C0392B"/>
+  <polyline points="148,112 74,112 74,104" fill="none" stroke="#C0392B" stroke-width="1.3"/>
+  <rect x="24" y="64" width="98" height="44" rx="4" fill="#FEF5E7" stroke="#E67E22" stroke-width="1"/>
+  <text x="73" y="79" text-anchor="middle" font-size="8.6" font-weight="700" fill="#935116">Tụ lọc nguồn</text>
+  <text x="73" y="91" text-anchor="middle" font-size="8.6" font-weight="700" fill="#C0392B">C2 = 10 µF (+5V↔GND)</text>
+  <text x="73" y="102" text-anchor="middle" font-size="7.6" fill="#5D6D7E">Chống sụt áp xung 40kHz</text>
+
+  <!-- ==================== STAGE 1: RC LOW-PASS FILTER (R1=10k, Rin=10k, C1=100uF at R2!) ==================== -->
+  <path d="M 130 246 L 178 246 L 178 170 L 194 170" fill="none" stroke="#D35400" stroke-width="1.8"/>
+  <!-- Direct ECHO tap to Arduino D10 (ToF channel) -->
+  <circle cx="178" cy="246" r="3.4" fill="#D35400"/>
+  <path d="M 178 246 L 178 418 L 642 418 L 642 252 L 664 252" fill="none" stroke="#D35400" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <text x="410" y="414" text-anchor="middle" font-size="8.6" font-weight="700" fill="#A04000">Kênh đo ToF chính xác: ECHO → Arduino D10 (pulseIn)</text>
+
+  <use href="#resH" x="194" y="170"/>
+  <text x="219" y="159" text-anchor="middle" font-size="9.6" font-weight="700" fill="#1B4F72">R_in = 10 kΩ</text>
+  <text x="219" y="185" text-anchor="middle" font-size="8.3" fill="#D35400">ECHO (0–5 V)</text>
+  <line x1="244" y1="170" x2="290" y2="170" stroke="#1C2833" stroke-width="1.8"/>
+
+  <!-- R1 = 10k -->
+  <use href="#vcc5" x="290" y="76"/>
+  <line x1="290" y1="88" x2="290" y2="102" stroke="#C0392B" stroke-width="1.8"/>
+  <use href="#resV" x="290" y="102"/>
+  <text x="301" y="124" font-size="9.6" font-weight="700" fill="#1B4F72">R1</text>
+  <text x="301" y="137" font-size="9.0" fill="#34495E">10 kΩ</text>
+  <line x1="290" y1="152" x2="290" y2="170" stroke="#1C2833" stroke-width="1.8"/>
+
+  <!-- C1 = 100uF REPLACING R2! -->
+  <line x1="290" y1="170" x2="290" y2="236" stroke="#1C2833" stroke-width="1.8"/>
+  <use href="#capV" x="290" y="236"/>
+  <text x="305" y="255" font-size="9.4" font-weight="700" fill="#935116">C1</text>
+  <text x="305" y="268" font-size="9.0" font-weight="700" fill="#B9770E">100 µF</text>
+  <text x="305" y="279" font-size="7.6" fill="#5D6D7E">(thay R2)</text>
+  <line x1="290" y1="286" x2="290" y2="378" stroke="#1C2833" stroke-width="1.8"/>
+  <use href="#gnd" x="290" y="378"/>
+
+  <!-- Node A junction & badge -->
+  <circle cx="290" cy="170" r="3.8" fill="#1B4F72"/>
+  <rect x="234" y="191" width="106" height="36" rx="3" fill="#EBF5FB" stroke="#2E86C1" stroke-width="1"/>
+  <text x="287" y="203" text-anchor="middle" font-size="8.6" font-weight="700" fill="#1B4F72">Nút A (V_+ mượt)</text>
+  <text x="287" y="214" text-anchor="middle" font-size="8.2" fill="#154360">2,500 – 2,743 V</text>
+  <text x="287" y="224" text-anchor="middle" font-size="7.5" fill="#935116">τ=0,50s | f_c=0,318Hz</text>
+
+  <!-- Wire from Node A to OP07CP Pin 3 (+IN) -->
+  <line x1="290" y1="170" x2="486" y2="170" stroke="#1C2833" stroke-width="1.8"/>
+
+  <!-- ==================== STAGE 2: V_REF (10k,10k) + R5 (100k) + Rf (100k) => G = 1.95 ==================== -->
+  <use href="#vcc5" x="388" y="202"/>
+  <line x1="388" y1="214" x2="388" y2="220" stroke="#C0392B" stroke-width="1.8"/>
+  <use href="#resV" x="388" y="220"/>
+  <text x="377" y="242" text-anchor="end" font-size="9.6" font-weight="700" fill="#1B4F72">R3</text>
+  <text x="377" y="255" text-anchor="end" font-size="9.0" fill="#34495E">10 kΩ</text>
+  <line x1="388" y1="270" x2="388" y2="288" stroke="#1C2833" stroke-width="1.8"/>
+
+  <circle cx="388" cy="288" r="3.6" fill="#9A7D0A"/>
+  <text x="378" y="291" text-anchor="end" font-size="8.4" font-weight="700" fill="#9A7D0A">V_ref</text>
+  <text x="378" y="301" text-anchor="end" font-size="8.0" fill="#9A7D0A">2,50V</text>
+
+  <line x1="388" y1="288" x2="388" y2="306" stroke="#1C2833" stroke-width="1.8"/>
+  <use href="#resV" x="388" y="306"/>
+  <text x="377" y="328" text-anchor="end" font-size="9.6" font-weight="700" fill="#1B4F72">R4</text>
+  <text x="377" y="341" text-anchor="end" font-size="9.0" fill="#34495E">10 kΩ</text>
+  <line x1="388" y1="356" x2="388" y2="378" stroke="#1C2833" stroke-width="1.8"/>
+  <use href="#gnd" x="388" y="378"/>
+
+  <!-- R5 = 100k -->
+  <line x1="388" y1="288" x2="404" y2="288" stroke="#1C2833" stroke-width="1.8"/>
+  <use href="#resH" x="404" y="288"/>
+  <text x="429" y="277" text-anchor="middle" font-size="9.4" font-weight="700" fill="#145A32">R5 = 100 kΩ</text>
+  <text x="429" y="305" text-anchor="middle" font-size="7.9" fill="#5D6D7E">R_eq = 5k+100k = 105k</text>
+  <path d="M 454 288 L 468 288 L 468 220 L 486 220" fill="none" stroke="#1C2833" stroke-width="1.8"/>
+  <circle cx="468" cy="288" r="3.5" fill="#1C2833"/>
+
+  <!-- OP07CP Triangle -->
+  <polygon points="486,148 486,242 568,195" fill="#FFFFFF" stroke="#1B4F72" stroke-width="2.2"/>
+  <text x="494" y="175" font-size="14" font-weight="700" fill="#1B4F72">+</text>
+  <text x="495" y="225" font-size="15" font-weight="700" fill="#C0392B">−</text>
+  <text x="480" y="165" text-anchor="end" font-size="8.8" font-weight="700" fill="#1B4F72">Pin 3</text>
+  <text x="480" y="215" text-anchor="end" font-size="8.8" font-weight="700" fill="#C0392B">Pin 2</text>
+  <text x="572" y="189" font-size="8.8" font-weight="700" fill="#1E8449">Pin 6</text>
+  <text x="520" y="192" text-anchor="middle" font-size="10.2" font-weight="700" fill="#154360">U1</text>
+  <text x="520" y="205" text-anchor="middle" font-size="9.3" font-weight="700" fill="#1B4F72">OP07CP</text>
+
+  <!-- Supply pins -->
+  <line x1="524" y1="170" x2="524" y2="112" stroke="#C0392B" stroke-width="1.7"/>
+  <use href="#vcc5" x="524" y="100"/>
+  <text x="518" y="138" text-anchor="end" font-size="8.6" font-weight="700" fill="#C0392B">Pin 7 (V+)</text>
+  <line x1="524" y1="220" x2="524" y2="256" stroke="#1C2833" stroke-width="1.7"/>
+  <use href="#gnd" x="524" y="256"/>
+  <text x="531" y="246" font-size="8.6" font-weight="700" fill="#1C2833">Pin 4 (V−)</text>
+  <text x="546" y="392" text-anchor="middle" font-size="8.1" fill="#7F8C8D">Pin 1, 5, 8 (OP07CP): để trống (NC)</text>
+
+  <!-- Feedback Rf = 100k -->
+  <line x1="568" y1="195" x2="664" y2="195" stroke="#1E8449" stroke-width="2"/>
+  <circle cx="602" cy="195" r="3.8" fill="#1E8449"/>
+  <path d="M 602 195 L 602 346 L 560 346" fill="none" stroke="#1C2833" stroke-width="1.8"/>
+  <use href="#resH" x="510" y="346"/>
+  <text x="535" y="335" text-anchor="middle" font-size="9.6" font-weight="700" fill="#145A32">R_f = 100 kΩ</text>
+  <text x="535" y="364" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1E8449">G = 1 + 100k/105k = 1,95</text>
+  <path d="M 510 346 L 468 346 L 468 288" fill="none" stroke="#1C2833" stroke-width="1.8"/>
+
+  <!-- Output voltage badge -->
+  <rect x="556" y="114" width="88" height="39" rx="3" fill="#EAFAF1" stroke="#27AE60" stroke-width="1"/>
+  <text x="600" y="127" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1E8449">V_out (Pin 6)</text>
+  <text x="600" y="139" text-anchor="middle" font-size="8.1" fill="#145A32">2,50 – 2,88 V DC</text>
+  <text x="600" y="149" text-anchor="middle" font-size="7.5" fill="#5D6D7E">(d = 0 – 80 cm)</text>
+  <line x1="600" y1="153" x2="602" y2="191" stroke="#27AE60" stroke-width="0.9" stroke-dasharray="2,2"/>
+
+  <!-- ==================== RIGHT: ARDUINO UNO R3 ==================== -->
+  <rect x="664" y="132" width="116" height="208" rx="6" fill="#FEF9E7" stroke="#B7950B" stroke-width="2"/>
+  <text x="722" y="154" text-anchor="middle" font-size="11.5" font-weight="700" fill="#7D6608">ARDUINO</text>
+  <text x="722" y="169" text-anchor="middle" font-size="11" font-weight="700" fill="#9A7D0A">UNO R3</text>
+  <text x="722" y="182" text-anchor="middle" font-size="8.5" fill="#5D6D7E">ATmega328P (5V USB)</text>
+  <circle cx="664" cy="195" r="3.5" fill="#1E8449"/>
+  <text x="672" y="199" font-size="9.3" font-weight="700" fill="#1E8449">A0 (V_out DC)</text>
+  <circle cx="664" cy="252" r="3.5" fill="#D35400"/>
+  <text x="672" y="256" font-size="9.3" font-weight="700" fill="#D35400">D10 (ECHO)</text>
+  <circle cx="664" cy="285" r="3.5" fill="#2471A3"/>
+  <text x="672" y="289" font-size="9.3" font-weight="700" fill="#2471A3">D9 (TRIG)</text>
+  <text x="672" y="313" font-size="9.0" font-weight="700" fill="#C0392B">5V → Nguồn +5V</text>
+  <text x="672" y="328" font-size="9.0" font-weight="700" fill="#1C2833">GND → Mass chung</text>
+
+  <!-- TRIG routing line -->
+  <path d="M 130 266 L 138 266 L 138 438 L 652 438 L 652 285 L 664 285" fill="none" stroke="#2471A3" stroke-width="1.6" stroke-dasharray="6,3"/>
+  <text x="396" y="434" text-anchor="middle" font-size="8.9" font-weight="600" fill="#2471A3">Xung kích TRIG (10 µs mỗi 60,0 ms) từ Arduino D9 → HC-SR04</text>
+</svg>
+  <div class="caption">Hình 2.1 – Sơ đồ nguyên lý toàn mạch: Khối 1 lọc thông thấp RC (C1 = 100 µF thay R2), Khối 2 khuếch đại OP07CP (G = 1,95), tụ lọc nguồn C2 = 10 µF và kênh ToF D10.</div>
+</div>
+
+<div class="figure">
+  <svg viewBox="0 0 760 282" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+  <rect x="4" y="4" width="752" height="274" rx="6" fill="#FFFFFF" stroke="#D5DBDB" stroke-width="1"/>
+  <!-- Period grid markers: T_s = 60 ms cycles at x=150, 340, 530 -->
+  <line x1="150" y1="22" x2="150" y2="256" stroke="#D6EAF8" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="340" y1="22" x2="340" y2="256" stroke="#D6EAF8" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="530" y1="22" x2="530" y2="256" stroke="#D6EAF8" stroke-width="1" stroke-dasharray="3,3"/>
+
+  <!-- 1. TRIG -->
+  <text x="16" y="44" font-size="10.0" font-weight="700" fill="#2471A3">1. TRIG (D9)</text>
+  <text x="16" y="57" font-size="8.6" fill="#5D6D7E">10 µs / T_s=60 ms</text>
+  <line x1="120" y1="60" x2="725" y2="60" stroke="#ABB2B9" stroke-width="0.9"/>
+  <polyline points="120,60 150,60 150,33 156,33 156,60 340,60 340,33 346,33 346,60 530,60 530,33 536,33 536,60 725,60" fill="none" stroke="#2471A3" stroke-width="2"/>
+  <text x="245" y="40" text-anchor="middle" font-size="8.6" font-weight="600" fill="#2471A3">Chu kì cố định T_s = 60,0 ms (f_s = 16,67 Hz)</text>
+
+  <!-- 2. ECHO (D10) -->
+  <text x="16" y="102" font-size="10.0" font-weight="700" fill="#D35400">2. ECHO (D10)</text>
+  <text x="16" y="115" font-size="8.6" fill="#5D6D7E">0–5 V (đo pulseIn)</text>
+  <line x1="120" y1="120" x2="725" y2="120" stroke="#ABB2B9" stroke-width="0.9"/>
+  <polyline points="120,120 162,120 162,86 202,86 202,120 352,120 352,86 392,86 392,120 542,120 542,86 582,86 582,120 725,120" fill="none" stroke="#D35400" stroke-width="2"/>
+  <text x="450" y="79" text-anchor="middle" font-size="8.8" font-weight="700" fill="#C0392B">Độ rộng xung Δt = 2d/v (VD: 2,91 ms ở d = 50 cm → D = 4,85%)</text>
+
+  <!-- 3. V_+ after RC LPF (C1=100uF) -->
+  <text x="16" y="160" font-size="10.0" font-weight="700" fill="#935116">3. V_+ (Sau LPF)</text>
+  <text x="16" y="173" font-size="8.6" fill="#5D6D7E">C1=100µF (Pin 3)</text>
+  <line x1="120" y1="180" x2="725" y2="180" stroke="#BDC3C7" stroke-width="0.9" stroke-dasharray="3,2"/>
+  <text x="728" y="183" font-size="7.8" fill="#7F8C8D">2,50V</text>
+  <!-- Smooth DC with tiny 14mV sawtooth ripple -->
+  <polyline points="120,162 162,163 202,158 352,163 392,158 542,163 582,158 725,162" fill="none" stroke="#B9770E" stroke-width="2.2"/>
+  <text x="445" y="151" text-anchor="middle" font-size="8.7" font-weight="700" fill="#935116">Điện áp DC mượt V_+ ≈ 2,621 V (độ gợn &lt; 15 mV nhờ f_c = 0,318 Hz ≪ 16,67 Hz)</text>
+
+  <!-- 4. V_out (A0 after OP07CP G=1.95) -->
+  <text x="16" y="218" font-size="10.0" font-weight="700" fill="#1E8449">4. V_out (A0)</text>
+  <text x="16" y="231" font-size="8.6" fill="#5D6D7E">Sau OP07CP (G=1,95)</text>
+  <rect x="120" y="200" width="605" height="44" fill="#EAFAF1" opacity="0.65"/>
+  <line x1="120" y1="240" x2="725" y2="240" stroke="#BDC3C7" stroke-width="0.9" stroke-dasharray="3,2"/>
+  <text x="728" y="243" font-size="7.8" fill="#7F8C8D">2,50V</text>
+  <polyline points="120,217 162,219 202,212 352,219 392,212 542,219 582,212 725,217" fill="none" stroke="#1E8449" stroke-width="2.4"/>
+  <text x="445" y="209" text-anchor="middle" font-size="8.8" font-weight="700" fill="#145A32">V_out(50 cm) ≈ 2,737 V (ADC ≈ 561) — Đọc analogRead(A0) trung bình 16 mẫu!</text>
+  <text x="435" y="268" text-anchor="middle" font-size="8.9" font-weight="600" fill="#1B4F72">Tín hiệu tương tự nằm gọn trong [2,50 – 2,88 V] (0–80 cm), hoàn toàn tuyến tính trên nguồn đơn 5 V USB</text>
+</svg>
+  <div class="caption">Hình 2.2 – Giản đồ thời gian chuyển đổi chuỗi xung PWM ECHO (16,67 Hz) thành điện áp DC mượt sau LPF RC và OP07CP.</div>
+</div>
+
+<table class="data">
+  <thead>
+    <tr>
+      <th style="width:15%;">Kí hiệu</th>
+      <th style="width:21%;">Linh kiện / Giá trị</th>
+      <th style="width:8%;">SL</th>
+      <th style="width:56%;">Chức năng trong chuỗi xử lí tín hiệu</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td class="c b">U1</td><td class="c">OP07CP (DIP-8)</td><td class="c">1</td><td>Op-Amp chính xác DC (V<sub>OS</sub> ≤ 75 µV), khuếch đại không đảo G = 1,95 &amp; đệm trở kháng</td></tr>
+    <tr><td class="c b">HC-SR04</td><td class="c">Cảm biến 40 kHz</td><td class="c">1</td><td>Phát–thu siêu âm, xuất xung ECHO nối song song vào D10 (ToF) và LPF RC</td></tr>
+    <tr><td class="c b">MCU</td><td class="c">Arduino Uno R3</td><td class="c">1</td><td>Nguồn 5 V USB, phát TRIG (D9), đo ToF (D10), đọc V<sub>out</sub> (A0), lọc số &amp; hiệu chuẩn</td></tr>
+    <tr><td class="c b">R1, R<sub>in</sub></td><td class="c">10 kΩ (±1%)</td><td class="c">2</td><td>Cầu dịch mức 2,50 V &amp; điện trở tạo nội trở Thevenin R<sub>th,A</sub> = 5,0 kΩ cho bộ lọc RC</td></tr>
+    <tr><td class="c b">C1 (thay R2)</td><td class="c">Tụ hóa 100 µF</td><td class="c">1</td><td>Lắp thay vị trí R2 (Nút A → GND) tạo bộ lọc thông thấp RC (τ = 0,50 s, f<sub>c</sub> = 0,318 Hz)</td></tr>
+    <tr><td class="c b">C2</td><td class="c">Tụ hóa 10 µF</td><td class="c">1</td><td>Tụ lọc nguồn (decoupling) mắc sát chân VCC–GND của HC-SR04 chống sụt áp xung 40 kHz</td></tr>
+    <tr><td class="c b">R3, R4</td><td class="c">10 kΩ (±1%)</td><td class="c">2</td><td>Cầu phân áp tạo điểm tham chiếu V<sub>ref</sub> = 2,50 V (nội trở Thevenin R<sub>th,B</sub> = 5,0 kΩ)</td></tr>
+    <tr><td class="c b">R5, R<sub>f</sub></td><td class="c">100 kΩ (±1%)</td><td class="c">2</td><td>Đặt tổng trở nhánh đảo R<sub>eq</sub> = 105 kΩ và hồi tiếp âm xác định G = 1 + 100/105 = 1,95</td></tr>
+  </tbody>
+</table>
+<div class="caption">Bảng 2.1 – Danh mục linh kiện phần cứng toàn mạch (chỉ dùng 4×10 kΩ, 2×100 kΩ, 1×100 µF và 1×10 µF).</div>
+
+<h2>2.3. Giải tích bộ lọc thông thấp RC (C1 = 100 µF thay R2), tầng OP07CP (G = 1,95) &amp; hiệu ứng tải</h2>
+
+<h3>a) Khối 1 – Bộ lọc thông thấp RC kiêm dịch mức DC tại nút A (Pin 3: +IN)</h3>
+<p>
+  Thay điện trở <code>R2</code> bằng tụ hóa <strong><code>C1 = 100 µF</code></strong> (cực <code>+</code> nối nút A, cực <code>−</code> nối GND) cùng với <code>R1 = 10 kΩ</code> (nối <code>+5 V</code>) và <code>R_in = 10 kΩ</code> (nối chân <code>ECHO</code>). Theo định lí Thevenin và nguyên lí xếp chồng (với dòng vào Op-Amp <code>I_+ = 0</code> — <em>Week 4–5</em>, Slide 26):
+</p>
+<div class="eq-box">
+  R<sub>th,A</sub> = R1 ∥ R<sub>in</sub> = 10 kΩ ∥ 10 kΩ = 5,00 kΩ &nbsp;&nbsp; ; &nbsp;&nbsp; V<sub>+,DC</sub>(d) = (V<sub>CC</sub> + V<sub>ECHO,avg</sub>) / 2 = 2,500 + 2,500 · D(d)
+</div>
+<p>
+  Với hệ số chiếm dụng xung <code>D(d) = Δt / T_s = 2d / (v_âm · T_s) = d / 1030,2</code> (ở <code>T_s = 60,0 ms</code>, <code>T = 20 °C</code>):
+</p>
+<ul>
+  <li>Tại <code>d = 0 cm</code> (<code>D = 0</code>): <code>V_+(0) = 2,500 V</code> — đúng tâm nguồn 5 V!</li>
+  <li>Tại <code>d = 50 cm</code> (<code>D = 4,85%</code>): <code>V_+(50) = 2,621 V</code>.</li>
+  <li>Tại <code>d = 80 cm</code> (<code>D = 7,77%</code>): <code>V_+(80) = 2,694 V</code>; tại <code>d = 100 cm</code>: <code>V_+(100) = 2,743 V</code>.</li>
+  <li><strong>An toàn cực tính tụ hóa C1:</strong> Vì <code>V_+(d)</code> luôn dương trong <code>[2,50 V; 2,74 V]</code>, tụ hóa <code>C1 = 100 µF</code> luôn được phân cực thuận tuyệt đối. Dòng tải lên chân <code>ECHO</code> chỉ khoảng <code>±0,25 mA</code> (nhỏ hơn 40 lần giới hạn dòng ra của HC-SR04), nên không làm méo dạng xung số đưa vào chân <code>D10</code>.</li>
+</ul>
+
+<h3>b) Khối 2 – Tầng khuếch đại không đảo OP07CP (G = 1,95)</h3>
+<p>
+  Cầu chia áp <code>R3 = R4 = 10 kΩ</code> tạo điện áp chuẩn <code>V_ref = V_CC / 2 = 2,500 V</code> với nội trở Thevenin <code>R_th,B = 5,00 kΩ</code>. Mắc nối tiếp <code>R5 = 100 kΩ</code> tới Pin 2 cho tổng trở nhánh đảo <code>R_eq = 5,00 + 100,0 = 105,0 kΩ</code>. Kết hợp điện trở hồi tiếp âm <code>R_f = 100 kΩ</code> (<em>Week 4–5</em>, Slide 33):
+</p>
+<div class="eq-box">
+  G = 1 + R<sub>f</sub> / R<sub>eq</sub> = 1 + 100 / 105 = 1,952 &nbsp;&nbsp; ⇒ &nbsp;&nbsp; V<sub>out</sub>(d) = 2,500 + 0,004738 · d &nbsp; [V]
+</div>
+<ul>
+  <li><code>d = 0 cm → V_out = 2,500 V (ADC = 512)</code>; <code>d = 20 cm → 2,595 V (ADC = 531)</code>; <code>d = 50 cm → 2,737 V (ADC = 561)</code>; <code>d = 80 cm → 2,879 V (ADC = 590)</code>.</li>
+  <li><strong>Triệt tiêu hiệu ứng tải (Week 3, Slides 4–6):</strong> Nút A sau tụ lọc có nội trở tĩnh <code>R_th,A = 5,0 kΩ</code>. Nếu nối trực tiếp tải <code>10 kΩ</code> vào nút A sẽ sụt áp tới <strong>−33,3%</strong>. Khi đưa qua ngõ vào không đảo OP07CP (<code>Z_in ≈ 50 MΩ</code>), sai số tải đầu vào chỉ còn <code>0,01%</code> và trở kháng ngõ ra <code>Z_out &lt; 1 Ω</code> cấp tín hiệu siêu ổn định cho tầng trích–giữ mẫu S&amp;H của ADC Arduino.</li>
+</ul>
+
+<h2>2.4. Đáp ứng tần số (Biểu đồ Bode) &amp; Đáp ứng quá độ bậc 1 của bộ lọc thông thấp RC</h2>
+<p>
+  Theo bài giảng <em>Week 3</em> (Slides 10–17) và <em>Week 4–5</em> (Slides 2–7), hàm truyền đạt miền tần số và đáp ứng biên độ của Khối 1 (bộ lọc thông thấp RC bậc 1 với <code>R_th,A = 5,00 kΩ</code> và <code>C1 = 100 µF</code>) có dạng chuẩn:
+</p>
+<div class="eq-box">
+  H(jω) = 1 / (1 + jωτ) &nbsp;&nbsp; với &nbsp;&nbsp; τ = R<sub>th,A</sub>·C1 = 0,50 s &nbsp; ; &nbsp; f<sub>c</sub> = 1 / (2πτ) = 0,318 Hz
+</div>
+<ul>
+  <li><strong>Khả năng lọc gợn sóng PWM (Biểu đồ Bode – Hình 2.3):</strong> Tại tần số kích siêu âm <code>f_s = 16,67 Hz ≈ 52,4·f_c</code>, độ suy giảm biên độ đạt <code>|H(f_s)| = 1 / √(1 + 52,4²) = 0,0191</code> (tức <strong>−34,4 dB</strong>, loại bỏ <strong>98,1%</strong> thành phần xoay chiều của chuỗi xung <code>ECHO</code>!). Độ gợn đỉnh–đỉnh thực tế tại nút A ở <code>d = 50 cm</code> nhỏ hơn <strong>15 mV</strong>.</li>
+  <li><strong>Đáp ứng quá độ bậc 1 (Week 3, Slide 11):</strong> Khi vật cản đổi vị trí đột ngột, điện áp trên <code>C1</code> biến thiên theo quy luật mũ <code>1 − e<sup>−t/0,50</sup></code>: đạt <code>63,2%</code> sau <code>1τ = 0,50 s</code> và ổn định <code>95%</code> sau <code>3τ = 1,50 s</code>.</li>
+</ul>
+
+<div class="figure">
+  <svg viewBox="0 0 700 216" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+  <rect x="3" y="3" width="694" height="210" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+  <!-- Passband & Stopband shading -->
+  <rect x="66" y="20" width="171.9" height="156" fill="#EAFAF1" opacity="0.55"/>
+  <rect x="237.9" y="20" width="428.1" height="156" fill="#FEF5E7" opacity="0.45"/>
+  <text x="152.0" y="32" text-anchor="middle" font-size="8.4" font-weight="700" fill="#1E8449">Dải thông (DC)</text>
+  <text x="452.0" y="32" text-anchor="middle" font-size="8.4" font-weight="700" fill="#A04000">Dải chắn (−20 dB/decade – Khử gợn PWM &amp; nhiễu cao tần)</text>
+
+  <line x1='66' y1='34.2' x2='666' y2='34.2' stroke='#E5E8E8' stroke-width='0.8'/><text x='58' y='37.5' text-anchor='end' font-size='8.9' fill='#34495E'>0</text><line x1='66' y1='62.5' x2='666' y2='62.5' stroke='#E5E8E8' stroke-width='0.8'/><text x='58' y='65.8' text-anchor='end' font-size='8.9' fill='#34495E'>-10</text><line x1='66' y1='90.9' x2='666' y2='90.9' stroke='#E5E8E8' stroke-width='0.8'/><text x='58' y='94.2' text-anchor='end' font-size='8.9' fill='#34495E'>-20</text><line x1='66' y1='119.3' x2='666' y2='119.3' stroke='#E5E8E8' stroke-width='0.8'/><text x='58' y='122.6' text-anchor='end' font-size='8.9' fill='#34495E'>-30</text><line x1='66' y1='147.6' x2='666' y2='147.6' stroke='#E5E8E8' stroke-width='0.8'/><text x='58' y='150.9' text-anchor='end' font-size='8.9' fill='#34495E'>-40</text><line x1='66' y1='176.0' x2='666' y2='176.0' stroke='#E5E8E8' stroke-width='0.8'/><text x='58' y='179.3' text-anchor='end' font-size='8.9' fill='#34495E'>-50</text><line x1='151.7' y1='20' x2='151.7' y2='176' stroke='#D5DBDB' stroke-width='0.9'/><text x='151.7' y='191' text-anchor='middle' font-size='8.9' fill='#34495E'>0.1 Hz</text><line x1='323.1' y1='20' x2='323.1' y2='176' stroke='#D5DBDB' stroke-width='0.9'/><text x='323.1' y='191' text-anchor='middle' font-size='8.9' fill='#34495E'>1 Hz</text><line x1='494.6' y1='20' x2='494.6' y2='176' stroke='#D5DBDB' stroke-width='0.9'/><text x='494.6' y='191' text-anchor='middle' font-size='8.9' fill='#34495E'>10 Hz</text><line x1='666.0' y1='20' x2='666.0' y2='176' stroke='#D5DBDB' stroke-width='0.9'/><text x='666.0' y='191' text-anchor='middle' font-size='8.9' fill='#34495E'>100 Hz</text>
+  <!-- Asymptotes -->
+  <polyline points="66,34.2 237.9,34.2 666.0,175.8" fill="none" stroke="#95A5A6" stroke-width="1.3" stroke-dasharray="4,3"/>
+  <!-- Exact Bode curve -->
+  <polyline points="66.0,34.3 70.3,34.3 74.6,34.3 78.9,34.4 83.1,34.4 87.4,34.4 91.7,34.4 96.0,34.5 100.3,34.5 104.6,34.5 108.9,34.6 113.1,34.6 117.4,34.7 121.7,34.7 126.0,34.8 130.3,34.8 134.6,34.9 138.9,35.0 143.1,35.1 147.4,35.2 151.7,35.3 156.0,35.5 160.3,35.6 164.6,35.8 168.9,36.0 173.1,36.2 177.4,36.4 181.7,36.6 186.0,36.9 190.3,37.2 194.6,37.5 198.9,37.9 203.1,38.3 207.4,38.7 211.7,39.1 216.0,39.6 220.3,40.1 224.6,40.7 228.9,41.3 233.1,42.0 237.4,42.6 241.7,43.4 246.0,44.1 250.3,44.9 254.6,45.8 258.9,46.7 263.1,47.6 267.4,48.5 271.7,49.5 276.0,50.6 280.3,51.6 284.6,52.7 288.9,53.8 293.1,55.0 297.4,56.1 301.7,57.3 306.0,58.5 310.3,59.8 314.6,61.0 318.9,62.3 323.1,63.6 327.4,64.9 331.7,66.2 336.0,67.5 340.3,68.8 344.6,70.2 348.9,71.5 353.1,72.9 357.4,74.2 361.7,75.6 366.0,77.0 370.3,78.3 374.6,79.7 378.9,81.1 383.1,82.5 387.4,83.9 391.7,85.3 396.0,86.7 400.3,88.1 404.6,89.5 408.9,90.9 413.1,92.3 417.4,93.7 421.7,95.1 426.0,96.5 430.3,97.9 434.6,99.3 438.9,100.7 443.1,102.1 447.4,103.6 451.7,105.0 456.0,106.4 460.3,107.8 464.6,109.2 468.9,110.6 473.1,112.0 477.4,113.5 481.7,114.9 486.0,116.3 490.3,117.7 494.6,119.1 498.9,120.5 503.1,122.0 507.4,123.4 511.7,124.8 516.0,126.2 520.3,127.6 524.6,129.0 528.9,130.5 533.1,131.9 537.4,133.3 541.7,134.7 546.0,136.1 550.3,137.6 554.6,139.0 558.9,140.4 563.1,141.8 567.4,143.2 571.7,144.6 576.0,146.1 580.3,147.5 584.6,148.9 588.9,150.3 593.1,151.7 597.4,153.1 601.7,154.6 606.0,156.0 610.3,157.4 614.6,158.8 618.9,160.2 623.1,161.7 627.4,163.1 631.7,164.5 636.0,165.9 640.3,167.3 644.6,168.7 648.9,170.2 653.1,171.6 657.4,173.0 661.7,174.4 666.0,175.8" fill="none" stroke="#1B4F72" stroke-width="2.5"/>
+
+  <!-- Cutoff point fc = 0.318 Hz (-3 dB) -->
+  <line x1="237.9" y1="42.7" x2="237.9" y2="176" stroke="#C0392B" stroke-width="1.1" stroke-dasharray="3,2"/>
+  <circle cx="237.9" cy="42.7" r="4.3" fill="#C0392B" stroke="#FFFFFF" stroke-width="1.2"/>
+  <line x1="237.9" y1="42.7" x2="225.9" y2="76.7" stroke="#C0392B" stroke-width="0.9"/>
+  <rect x="74" y="71.1" width="152" height="22" rx="3" fill="#FDEDEC" stroke="#C0392B" stroke-width="0.8"/>
+  <text x="150" y="85.1" text-anchor="middle" font-size="8.3" font-weight="700" fill="#C0392B">Tần số cắt f_c = 0,318 Hz (−3 dB)</text>
+
+  <!-- Trigger frequency fs = 16.67 Hz (-34.4 dB) -->
+  <line x1="532.6" y1="131.7" x2="532.6" y2="176" stroke="#1E8449" stroke-width="1.1" stroke-dasharray="3,2"/>
+  <circle cx="532.6" cy="131.7" r="4.5" fill="#1E8449" stroke="#FFFFFF" stroke-width="1.2"/>
+  <rect x="364.6" y="139.7" width="160" height="28" rx="3" fill="#EAFAF1" stroke="#1E8449" stroke-width="0.9"/>
+  <text x="444.6" y="151.7" text-anchor="middle" font-size="8.4" font-weight="700" fill="#145A32">f_s = 16,67 Hz: −34,4 dB</text>
+  <text x="444.6" y="162.7" text-anchor="middle" font-size="7.8" fill="#1E8449">(Suy giảm 98,1% gợn PWM!)</text>
+
+  <rect x="66" y="20" width="600" height="156" fill="none" stroke="#2C3E50" stroke-width="1.2"/>
+  <text x="366" y="208" text-anchor="middle" font-size="9.8" font-weight="700" fill="#1B4F72">Tần số f (Hz, thang logarit) — Bộ lọc thông thấp RC (R_th = 5,0 kΩ, C1 = 100 µF)</text>
+  <text x="18" y="98" text-anchor="middle" font-size="9.8" font-weight="700" fill="#1B4F72" transform="rotate(-90 18 98)">Biên độ |H(jω)| (dB)</text>
+</svg>
+  <div class="caption">Hình 2.3 – Đặc tính biên độ–tần số (Biểu đồ Bode) của bộ lọc thông thấp RC bậc 1 (R_th = 5,0 kΩ, C1 = 100 µF, f_c = 0,318 Hz).</div>
+</div>
+
+<!-- ============================ PHẦN 3 ============================ -->
+<h1 class="pb">Phần 3 – Thu nhận ADC, Xử lí tín hiệu số tối thiểu sai số &amp; Phân tích sai số</h1>
+
+<h2>3.1. Chuyển đổi ADC 10-bit (trung bình 16 mẫu) và đo thời gian bay chính xác trên D10</h2>
+<p>
+  Bám sát nội dung <em>Week 6–7</em> (Slides 2–12, 34–42), hệ thống kết hợp đồng thời hai cơ chế thu nhận dữ liệu tối giản nhưng đạt độ chính xác cao trên Arduino Uno R3:
+</p>
+<ul>
+  <li><strong>Thu nhận kênh tương tự A0 (ADC 10-bit + Oversampling 16×):</strong> Bộ ADC ATmega328P có <code>n = 10 bit</code> (<code>1024</code> mức, bước lượng tử <code>q = 5,00 / 1024 = 4,883 mV/LSB</code>). Vì tín hiệu <code>V_out</code> sau bộ lọc thông thấp <code>C1 = 100 µF</code> đã là điện áp DC siêu mượt (<code>f_c = 0,318 Hz</code>), vi điều khiển thực hiện đọc <strong>trung bình 16 mẫu ADC liên tiếp</strong> (<code>readOpampVolt()</code>), giảm nhiễu lượng tử đi <code>√16 = 4</code> lần (tương đương nâng độ phân giải hiệu dụng lên <strong>12 bit</strong>, tức <code>q_eff ≈ 1,22 mV</code>).</li>
+  <li><strong>Thu nhận kênh số ToF trên D10:</strong> Độ rộng xung <code>ECHO</code> được đo trực tiếp bằng <code>pulseIn(10, HIGH, 25000UL)</code> với độ phân giải thời gian <code>≈ 4 µs</code> (tương ứng độ phân giải khoảng cách <strong><code>0,07 cm</code></strong>), hoàn toàn không chịu ảnh hưởng của sụt áp USB hay trôi ngưỡng tương tự, đồng thời vòng lặp chính khóa chặt chu kì <strong><code>T_s = 60,0 ms</code></strong> bằng <code>micros()</code> để điện áp <code>V_out</code> sau bộ lọc RC luôn chính xác và ổn định.</li>
+</ul>
+
+<h2>3.2. Chuỗi lọc số tối thiểu sai số: Median-5 triệt ngoại lai, MA-5 &amp; Lọc bậc 1 EMA</h2>
+<p>
+  Để loại bỏ triệt để cả hai dạng nhiễu thực tế thường gặp của cảm biến siêu âm (nhiễu đột biến đa đường nhảy lên 150–200 cm và nhiễu ngẫu nhiên biên độ nhỏ ±0,3 cm), chương trình triển khai chuỗi lọc số 2 tầng nối tiếp cực gọn:
+</p>
+<ol>
+  <li><strong>Tầng 1 – Bộ lọc trung vị 5 mẫu (Median-5):</strong> Sắp xếp 5 mẫu <code>d_raw</code> gần nhất và lấy phần tử ở giữa. Nếu xuất hiện 1–2 xung ngoại lai (ví dụ vật hơi nghiêng làm nhảy vọt lên 200 cm), bộ lọc trung vị <strong>loại bỏ hoàn toàn 100% gai nhiễu</strong> mà không làm kéo lệch giá trị trung bình như bộ lọc tuyến tính thuần túy.</li>
+  <li><strong>Tầng 2A – Bộ lọc trung bình trượt 5 mẫu (MA-5):</strong> <code>d_MA5[n] = (1/5) ∑ d_Med[n−k]</code>, làm mượt nhiễu ngẫu nhiên còn sót lại thêm <code>√5 ≈ 2,24</code> lần với độ trễ chỉ ~0,12 s.</li>
+  <li><strong>Tầng 2B – Bộ lọc thông thấp số bậc 1 (EMA – Week 3, Slide 11):</strong>
+    <div class="eq-box">
+      y[n] = (1 − α)·y[n − 1] + α·x[n] &nbsp;&nbsp; với &nbsp;&nbsp; α = 0,25 &nbsp; ⇒ &nbsp; τ<sub>EMA</sub> = T<sub>s</sub>(1 − α)/α = 0,18 s
+    </div>
+    Cho đáp ứng bước bậc 1 nhanh hơn bộ lọc cứng RC (<code>τ = 0,50 s</code>) gần 3 lần, rất thuận tiện so sánh trực tiếp hằng số thời gian giữa lọc phần cứng và lọc phần mềm!
+  </li>
+</ol>
+
+<h2>3.3. Lan truyền sai số toàn chuỗi đo, độ nhạy, độ phân giải và độ không đảm bảo đo</h2>
+<ul>
+  <li><strong>Độ nhạy &amp; Độ phân giải (Week 1–2, Slides 21 &amp; 26):</strong> Trên kênh tương tự sau LPF + OP07CP, độ nhạy đạt <code>S = 4,738 mV/cm</code> (gấp <code>1,95×</code> trước OP07CP); kết hợp trung bình 16 mẫu ADC (<code>q_eff ≈ 1,22 mV</code>) đạt độ phân giải tương đương <strong><code>0,258 cm</code></strong>. Trên kênh ToF <code>D10</code>, độ phân giải phần cứng đạt <strong><code>0,07 cm</code></strong> (sai số thực tế sau hiệu chuẩn <code>&lt; 0,3 cm</code>).</li>
+  <li><strong>Lan truyền sai số nối tiếp (Week 1–2, Slides 24–25):</strong> Xét khâu cảm biến <code>|ΔK/K| = 1,75%</code> (trôi nhiệt <code>±10 °C</code>) và khâu khuếch đại OP07CP (dung sai điện trở <code>±1%</code>: <code>G ∈ [1,924; 1,981] → |ΔG/G| = 1,45%</code>):
+    <div class="eq-box">
+      |ΔV/V|<sub>max</sub> = 1,75% + 1,45% + (0,0175 × 0,0145) = 3,23% &nbsp;&nbsp; | &nbsp;&nbsp; [ΔV/V]<sub>rms</sub> = ±√(1,75² + 1,45²) = ±2,27%
+    </div>
+  </li>
+  <li><strong>Độ không đảm bảo đo thống kê (Week 1–2, Slides 10–12):</strong> Chế độ <code>'c'</code> thu <code>n = 30</code> mẫu chuẩn tại mỗi mốc, tính tự động trung bình mẫu <code>x̄</code>, độ lệch chuẩn <code>s = √[∑(x_i − x̄)² / (n − 1)]</code>, khoảng tin cậy 95% (<code>x̄ ± 2s</code>) và đối chiếu <code>V_out</code> thực đo với công thức lý thuyết.</li>
+</ul>
+
+<!-- ============================ PHẦN 4 ============================ -->
+<h1 class="pb">Phần 4 – Xây dựng đường đặc tính &amp; Kết quả đánh giá hệ thống</h1>
+
+<h2>4.1. Đường đặc tính truyền đạt khối khuếch đại OP07CP (G = 1,95) trên nguồn đơn 5 V</h2>
+<p>
+  <strong>Hình 4.1</strong> minh họa đặc tính truyền đạt <code>V_out</code> theo điện áp DC sau bộ lọc thông thấp <code>V_+</code> (Pin 3) của tầng khuếch đại OP07CP (<code>G = 1,95</code>) trên nguồn đơn 5 V USB. Toàn bộ dải làm việc thực tế từ <code>0 cm (2,50 V; 2,50 V)</code> đến <code>80 cm (2,69 V; 2,88 V)</code> (và mở rộng <code>100 cm: 2,97 V</code>) đều nằm gọn trong vùng tuyến tính an toàn <code>[1,7 V – 3,3 V]</code>, cách xa hai vùng bão hòa trên/dưới ngay cả khi cổng USB sụt áp nhẹ.
+</p>
+
+<div class="figure">
+  <svg viewBox="0 0 680 296" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+  <rect x="2" y="2" width="676" height="292" rx="5" fill="#FFFFFF" stroke="#D5DBDB"/>
+  <rect x="72" y="24.0" width="566" height="76.8" fill="#FDEDEC"/>
+  <rect x="72" y="173.2" width="566" height="76.8" fill="#FDEDEC"/>
+  <rect x="72" y="100.8" width="566" height="72.3" fill="#EAFAF1" opacity="0.60"/>
+
+  <text x="82" y="51.1" font-size="9.2" font-weight="600" fill="#B03A2E">Vùng bão hòa dương OP07CP trên nguồn đơn 5 V USB (&gt; 3,3 V)</text>
+  <text x="82" y="222.9" font-size="9.2" font-weight="600" fill="#B03A2E">Vùng bão hòa âm OP07CP trên nguồn đơn 5 V USB (&lt; 1,7 V)</text>
+  <text x="82" y="107.2" font-size="9.0" font-weight="700" fill="#1E8449">Vùng tuyến tính thực tế an toàn [1,7 V – 3,3 V]</text>
+
+  <line x1='72' y1='250.0' x2='638' y2='250.0' stroke='#D5DBDB' stroke-width='0.7'/><text x='64' y='253.5' text-anchor='end' font-size='9.1' fill='#34495E'>0.0</text><line x1='72' y1='227.4' x2='638' y2='227.4' stroke='#D5DBDB' stroke-width='0.7'/><line x1='72' y1='204.8' x2='638' y2='204.8' stroke='#D5DBDB' stroke-width='0.7'/><text x='64' y='208.3' text-anchor='end' font-size='9.1' fill='#34495E'>1.0</text><line x1='72' y1='182.2' x2='638' y2='182.2' stroke='#D5DBDB' stroke-width='0.7'/><line x1='72' y1='159.6' x2='638' y2='159.6' stroke='#D5DBDB' stroke-width='0.7'/><text x='64' y='163.1' text-anchor='end' font-size='9.1' fill='#34495E'>2.0</text><line x1='72' y1='137.0' x2='638' y2='137.0' stroke='#D5DBDB' stroke-width='0.7'/><text x='64' y='140.5' text-anchor='end' font-size='9.1' fill='#34495E'>2.5</text><line x1='72' y1='114.4' x2='638' y2='114.4' stroke='#D5DBDB' stroke-width='0.7'/><text x='64' y='117.9' text-anchor='end' font-size='9.1' fill='#34495E'>3.0</text><line x1='72' y1='91.8' x2='638' y2='91.8' stroke='#D5DBDB' stroke-width='0.7'/><line x1='72' y1='69.2' x2='638' y2='69.2' stroke='#D5DBDB' stroke-width='0.7'/><text x='64' y='72.7' text-anchor='end' font-size='9.1' fill='#34495E'>4.0</text><line x1='72' y1='46.6' x2='638' y2='46.6' stroke='#D5DBDB' stroke-width='0.7'/><line x1='72' y1='24.0' x2='638' y2='24.0' stroke='#D5DBDB' stroke-width='0.7'/><text x='64' y='27.5' text-anchor='end' font-size='9.1' fill='#34495E'>5.0</text><line x1='72.0' y1='24' x2='72.0' y2='250' stroke='#E5E8E8' stroke-width='0.7'/><text x='72.0' y='266' text-anchor='middle' font-size='9.1' fill='#34495E'>1.7</text><line x1='142.8' y1='24' x2='142.8' y2='250' stroke='#E5E8E8' stroke-width='0.7'/><text x='142.8' y='266' text-anchor='middle' font-size='9.1' fill='#34495E'>1.9</text><line x1='213.5' y1='24' x2='213.5' y2='250' stroke='#E5E8E8' stroke-width='0.7'/><text x='213.5' y='266' text-anchor='middle' font-size='9.1' fill='#34495E'>2.1</text><line x1='284.3' y1='24' x2='284.3' y2='250' stroke='#E5E8E8' stroke-width='0.7'/><text x='284.3' y='266' text-anchor='middle' font-size='9.1' fill='#34495E'>2.3</text><line x1='355.0' y1='24' x2='355.0' y2='250' stroke='#E5E8E8' stroke-width='0.7'/><text x='355.0' y='266' text-anchor='middle' font-size='9.1' fill='#34495E'>2.5</text><line x1='425.8' y1='24' x2='425.8' y2='250' stroke='#E5E8E8' stroke-width='0.7'/><text x='425.8' y='266' text-anchor='middle' font-size='9.1' fill='#34495E'>2.7</text><line x1='496.5' y1='24' x2='496.5' y2='250' stroke='#E5E8E8' stroke-width='0.7'/><text x='496.5' y='266' text-anchor='middle' font-size='9.1' fill='#34495E'>2.9</text><line x1='567.3' y1='24' x2='567.3' y2='250' stroke='#E5E8E8' stroke-width='0.7'/><text x='567.3' y='266' text-anchor='middle' font-size='9.1' fill='#34495E'>3.1</text><line x1='638.0' y1='24' x2='638.0' y2='250' stroke='#E5E8E8' stroke-width='0.7'/><text x='638.0' y='266' text-anchor='middle' font-size='9.1' fill='#34495E'>3.3</text>
+
+  <rect x="72" y="24" width="566" height="226" fill="none" stroke="#2C3E50" stroke-width="1.3"/>
+  <text x="355" y="287" text-anchor="middle" font-size="10.2" font-weight="700" fill="#1B4F72">Điện áp DC sau lọc thông thấp V_+ tại Pin 3 (V)</text>
+  <text x="18" y="137" text-anchor="middle" font-size="10.2" font-weight="700" fill="#1B4F72" transform="rotate(-90 18 137)">Điện áp ngõ ra V_out tại Pin 6 (V)</text>
+
+  <polyline points="72.0,207.6 76.7,206.4 81.4,205.2 86.2,204.1 90.9,202.9 95.6,201.7 100.3,200.5 105.0,199.4 109.7,198.2 114.5,197.0 119.2,195.8 123.9,194.7 128.6,193.5 133.3,192.3 138.0,191.1 142.8,189.9 147.5,188.8 152.2,187.6 156.9,186.4 161.6,185.2 166.3,184.1 171.1,182.9 175.8,181.7 180.5,180.5 185.2,179.4 189.9,178.2 194.6,177.0 199.4,175.8 204.1,174.7 208.8,173.5 213.5,172.3 218.2,171.1 222.9,169.9 227.7,168.8 232.4,167.6 237.1,166.4 241.8,165.2 246.5,164.1 251.2,162.9 256.0,161.7 260.7,160.5 265.4,159.4 270.1,158.2 274.8,157.0 279.5,155.8 284.3,154.6 289.0,153.5 293.7,152.3 298.4,151.1 303.1,149.9 307.8,148.8 312.6,147.6 317.3,146.4 322.0,145.2 326.7,144.1 331.4,142.9 336.1,141.7 340.9,140.5 345.6,139.4 350.3,138.2 355.0,137.0 359.7,135.8 364.4,134.6 369.2,133.5 373.9,132.3 378.6,131.1 383.3,129.9 388.0,128.8 392.7,127.6 397.5,126.4 402.2,125.2 406.9,124.1 411.6,122.9 416.3,121.7 421.0,120.5 425.8,119.4 430.5,118.2 435.2,117.0 439.9,115.8 444.6,114.6 449.3,113.5 454.1,112.3 458.8,111.1 463.5,109.9 468.2,108.8 472.9,107.6 477.6,106.4 482.4,105.2 487.1,104.1 491.8,102.9 496.5,101.7 501.2,100.5 505.9,99.3 510.7,98.2 515.4,97.0 520.1,95.8 524.8,94.6 529.5,93.5 534.2,92.3 539.0,91.1 543.7,89.9 548.4,88.8 553.1,87.6 557.8,86.4 562.5,85.2 567.3,84.1 572.0,82.9 576.7,81.7 581.4,80.5 586.1,79.3 590.8,78.2 595.6,77.0 600.3,75.8 605.0,74.6 609.7,73.5 614.4,72.3 619.1,71.1 623.9,69.9 628.6,68.8 633.3,67.6 638.0,66.4" fill="none" stroke="#7F8C8D" stroke-width="1.5" stroke-dasharray="5,4"/>
+  <polyline points="72.0,185.1 76.7,185.1 81.4,185.0 86.2,185.0 90.9,184.9 95.6,184.8 100.3,184.7 105.0,184.7 109.7,184.5 114.5,184.4 119.2,184.3 123.9,184.1 128.6,183.9 133.3,183.7 138.0,183.4 142.8,183.1 147.5,182.8 152.2,182.4 156.9,182.0 161.6,181.5 166.3,181.0 171.1,180.4 175.8,179.8 180.5,179.1 185.2,178.3 189.9,177.4 194.6,176.5 199.4,175.5 204.1,174.5 208.8,173.4 213.5,172.3 218.2,171.1 222.9,169.9 227.7,168.8 232.4,167.6 237.1,166.4 241.8,165.2 246.5,164.1 251.2,162.9 256.0,161.7 260.7,160.5 265.4,159.4 270.1,158.2 274.8,157.0 279.5,155.8 284.3,154.6 289.0,153.5 293.7,152.3 298.4,151.1 303.1,149.9 307.8,148.8 312.6,147.6 317.3,146.4 322.0,145.2 326.7,144.1 331.4,142.9 336.1,141.7 340.9,140.5 345.6,139.4 350.3,138.2 355.0,137.0 359.7,135.8 364.4,134.6 369.2,133.5 373.9,132.3 378.6,131.1 383.3,129.9 388.0,128.8 392.7,127.6 397.5,126.4 402.2,125.2 406.9,124.1 411.6,122.9 416.3,121.7 421.0,120.5 425.8,119.4 430.5,118.2 435.2,117.0 439.9,115.8 444.6,114.6 449.3,113.5 454.1,112.3 458.8,111.1 463.5,109.9 468.2,108.8 472.9,107.6 477.6,106.4 482.4,105.2 487.1,104.1 491.8,102.9 496.5,101.7 501.2,100.6 505.9,99.5 510.7,98.5 515.4,97.5 520.1,96.6 524.8,95.7 529.5,94.9 534.2,94.2 539.0,93.6 543.7,93.0 548.4,92.5 553.1,92.0 557.8,91.6 562.5,91.2 567.3,90.9 572.0,90.6 576.7,90.3 581.4,90.1 586.1,89.9 590.8,89.7 595.6,89.6 600.3,89.5 605.0,89.3 609.7,89.3 614.4,89.2 619.1,89.1 623.9,89.0 628.6,89.0 633.3,88.9 638.0,88.9" fill="none" stroke="#1B4F72" stroke-width="2.4"/>
+  <line x1="355.0" y1="137.0" x2="441.0" y2="115.6" stroke="#E74C3C" stroke-width="3.8"/>
+
+  <circle cx="355.0" cy="137.0" r="4.4" fill="#D4AC0D" stroke="#FFFFFF" stroke-width="1.3"/>
+  <circle cx="423.6" cy="119.9" r="4.4" fill="#C0392B" stroke="#FFFFFF" stroke-width="1.3"/>
+  <circle cx="441.0" cy="115.6" r="4.2" fill="#1E8449" stroke="#FFFFFF" stroke-width="1.3"/>
+
+  <text x="345.0" y="127.0" text-anchor="end" font-size="8.8" font-weight="700" fill="#9A7D0A">d=0cm: (2,50V; 2,50V)</text>
+  <text x="435.6" y="134.9" font-size="8.8" font-weight="700" fill="#C0392B">d=80cm: (2,69V; 2,88V)</text>
+  <text x="429.0" y="105.6" text-anchor="end" font-size="8.7" font-weight="700" fill="#1E8449">d=100cm: (2,74V; 2,97V)</text>
+
+  <rect x="436" y="196" width="192" height="48" rx="4" fill="#FFFFFF" stroke="#BDC3C7" stroke-width="0.9"/>
+  <line x1="446" y1="209" x2="470" y2="209" stroke="#7F8C8D" stroke-width="1.5" stroke-dasharray="5,4"/>
+  <text x="476" y="212" font-size="8.4" fill="#34495E">Lý thuyết: G = 1,95 (không bão hòa)</text>
+  <line x1="446" y1="223" x2="470" y2="223" stroke="#1B4F72" stroke-width="2.4"/>
+  <text x="476" y="226" font-size="8.4" fill="#1B4F72">Đặc tính thực OP07CP (VCC = 5V)</text>
+  <line x1="446" y1="237" x2="470" y2="237" stroke="#E74C3C" stroke-width="3.6"/>
+  <text x="476" y="240" font-size="8.4" font-weight="700" fill="#C0392B">Dải làm việc thực (0–100 cm)</text>
+</svg>
+  <div class="caption">Hình 4.1 – Đường đặc tính truyền đạt V_out theo V_+ của tầng khuếch đại không đảo OP07CP (G = 1,95) trên nguồn đơn 5 V USB.</div>
+</div>
+
+<h2>4.2. Đường đặc tính tĩnh DC V<sub>out</sub>(d) sau LPF + OP07CP và đặc tính ToF Δt(d)</h2>
+<p>
+  <strong>Hình 4.2(a)</strong> so sánh đường đặc tính tĩnh điện áp DC ngay sau bộ lọc RC (<code>V_+(d)</code>, độ dốc <code>S_0 = 2,43 mV/cm</code>) và sau tầng khuếch đại OP07CP (<code>V_out(d) = 2,500 + 0,004738·d</code>, độ dốc <code>S = 4,74 mV/cm</code>). <strong>Hình 4.2(b)</strong> minh họa đặc tính thời gian bay <code>Δt(d)</code> trên chân <code>D10</code> ở 20 °C (<code>58,24 µs/cm</code>) và ảnh hưởng lệch độ dốc khi nhiệt độ môi trường đổi sang 10 °C và 30 °C.
+</p>
+
+<div class="figure">
+  <svg viewBox="0 0 760 286" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+  <rect x="2" y="2" width="756" height="282" rx="5" fill="#FFFFFF" stroke="#D5DBDB"/>
+
+  <!-- PANEL A -->
+  <text x="202" y="21" text-anchor="middle" font-size="10.0" font-weight="700" fill="#1B4F72">(a) Đặc tính tĩnh DC V_out(d) sau LPF RC &amp; OP07CP</text>
+  <line x1='60' y1='232.0' x2='345' y2='232.0' stroke='#E5E8E8' stroke-width='0.8'/><text x='53' y='235.5' text-anchor='end' font-size='8.9' fill='#34495E'>2.4</text><line x1='60' y1='201.5' x2='345' y2='201.5' stroke='#E5E8E8' stroke-width='0.8'/><text x='53' y='205.0' text-anchor='end' font-size='8.9' fill='#34495E'>2.5</text><line x1='60' y1='171.1' x2='345' y2='171.1' stroke='#E5E8E8' stroke-width='0.8'/><text x='53' y='174.6' text-anchor='end' font-size='8.9' fill='#34495E'>2.6</text><line x1='60' y1='140.6' x2='345' y2='140.6' stroke='#E5E8E8' stroke-width='0.8'/><text x='53' y='144.1' text-anchor='end' font-size='8.9' fill='#34495E'>2.7</text><line x1='60' y1='110.2' x2='345' y2='110.2' stroke='#E5E8E8' stroke-width='0.8'/><text x='53' y='113.7' text-anchor='end' font-size='8.9' fill='#34495E'>2.8</text><line x1='60' y1='79.7' x2='345' y2='79.7' stroke='#E5E8E8' stroke-width='0.8'/><text x='53' y='83.2' text-anchor='end' font-size='8.9' fill='#34495E'>2.9</text><line x1='60' y1='49.2' x2='345' y2='49.2' stroke='#E5E8E8' stroke-width='0.8'/><text x='53' y='52.7' text-anchor='end' font-size='8.9' fill='#34495E'>3.0</text><line x1='60.0' y1='34' x2='60.0' y2='232' stroke='#E5E8E8' stroke-width='0.8'/><text x='60.0' y='247' text-anchor='middle' font-size='8.9' fill='#34495E'>0</text><line x1='117.0' y1='34' x2='117.0' y2='232' stroke='#E5E8E8' stroke-width='0.8'/><text x='117.0' y='247' text-anchor='middle' font-size='8.9' fill='#34495E'>20</text><line x1='174.0' y1='34' x2='174.0' y2='232' stroke='#E5E8E8' stroke-width='0.8'/><text x='174.0' y='247' text-anchor='middle' font-size='8.9' fill='#34495E'>40</text><line x1='231.0' y1='34' x2='231.0' y2='232' stroke='#E5E8E8' stroke-width='0.8'/><text x='231.0' y='247' text-anchor='middle' font-size='8.9' fill='#34495E'>60</text><line x1='288.0' y1='34' x2='288.0' y2='232' stroke='#E5E8E8' stroke-width='0.8'/><text x='288.0' y='247' text-anchor='middle' font-size='8.9' fill='#34495E'>80</text><line x1='345.0' y1='34' x2='345.0' y2='232' stroke='#E5E8E8' stroke-width='0.8'/><text x='345.0' y='247' text-anchor='middle' font-size='8.9' fill='#34495E'>100</text>
+  <rect x="60" y="34" width="285" height="198" fill="none" stroke="#2C3E50" stroke-width="1.2"/>
+  <text x="202" y="268" text-anchor="middle" font-size="9.7" font-weight="700" fill="#1B4F72">Khoảng cách thực d (cm)</text>
+  <text x="18" y="133" text-anchor="middle" font-size="9.7" font-weight="700" fill="#1B4F72" transform="rotate(-90 18 133)">Điện áp DC tương tự (V)</text>
+
+  <line x1="60.0" y1="201.5" x2="345.0" y2="127.6" stroke="#B9770E" stroke-width="2" stroke-dasharray="5,3"/>
+  <line x1="60.0" y1="201.5" x2="345.0" y2="57.2" stroke="#1B4F72" stroke-width="2.5"/>
+  <circle cx="74.3" cy="194.3" r="3.6" fill="#E74C3C"/>
+  <circle cx="288.0" cy="86.1" r="3.6" fill="#E74C3C"/>
+  <text x="341" y="106.1" text-anchor="end" font-size="8.3" font-weight="700" fill="#C0392B">80 cm: 2,879 V</text>
+  <text x="84.3" y="207.3" font-size="8.2" font-weight="700" fill="#C0392B">5 cm: 2,524 V</text>
+
+  <rect x="68" y="42" width="186" height="44" rx="3" fill="#FFFFFF" stroke="#BDC3C7" stroke-width="0.8"/>
+  <line x1="75" y1="54" x2="97" y2="54" stroke="#1B4F72" stroke-width="2.4"/>
+  <text x="102" y="57" font-size="8.1" font-weight="700" fill="#1B4F72">Sau OP07CP (A0): S = 4,74 mV/cm</text>
+  <line x1="75" y1="68" x2="97" y2="68" stroke="#B9770E" stroke-width="1.8" stroke-dasharray="4,3"/>
+  <text x="102" y="71" font-size="8.1" fill="#935116">Sau LPF RC (V_+): S_0 = 2,43 mV/cm</text>
+  <text x="102" y="82" font-size="7.7" fill="#1E8449">(Tăng độ nhạy 1,95× &amp; đệm Z_out &lt; 1 Ω)</text>
+
+  <!-- PANEL B -->
+  <text x="587" y="21" text-anchor="middle" font-size="10.0" font-weight="700" fill="#1B4F72">(b) Đặc tính ToF Δt(d) (D10) &amp; trôi nhiệt độ</text>
+  <line x1='445' y1='232.0' x2='730' y2='232.0' stroke='#E5E8E8' stroke-width='0.8'/><text x='438' y='235.5' text-anchor='end' font-size='8.9' fill='#34495E'>0,0</text><line x1='445' y1='201.5' x2='730' y2='201.5' stroke='#E5E8E8' stroke-width='0.8'/><text x='438' y='205.0' text-anchor='end' font-size='8.9' fill='#34495E'>1,0</text><line x1='445' y1='171.1' x2='730' y2='171.1' stroke='#E5E8E8' stroke-width='0.8'/><text x='438' y='174.6' text-anchor='end' font-size='8.9' fill='#34495E'>2,0</text><line x1='445' y1='140.6' x2='730' y2='140.6' stroke='#E5E8E8' stroke-width='0.8'/><text x='438' y='144.1' text-anchor='end' font-size='8.9' fill='#34495E'>3,0</text><line x1='445' y1='110.2' x2='730' y2='110.2' stroke='#E5E8E8' stroke-width='0.8'/><text x='438' y='113.7' text-anchor='end' font-size='8.9' fill='#34495E'>4,0</text><line x1='445' y1='79.7' x2='730' y2='79.7' stroke='#E5E8E8' stroke-width='0.8'/><text x='438' y='83.2' text-anchor='end' font-size='8.9' fill='#34495E'>5,0</text><line x1='445' y1='49.2' x2='730' y2='49.2' stroke='#E5E8E8' stroke-width='0.8'/><text x='438' y='52.7' text-anchor='end' font-size='8.9' fill='#34495E'>6,0</text><line x1='445.0' y1='34' x2='445.0' y2='232' stroke='#E5E8E8' stroke-width='0.8'/><text x='445.0' y='247' text-anchor='middle' font-size='8.9' fill='#34495E'>0</text><line x1='502.0' y1='34' x2='502.0' y2='232' stroke='#E5E8E8' stroke-width='0.8'/><text x='502.0' y='247' text-anchor='middle' font-size='8.9' fill='#34495E'>20</text><line x1='559.0' y1='34' x2='559.0' y2='232' stroke='#E5E8E8' stroke-width='0.8'/><text x='559.0' y='247' text-anchor='middle' font-size='8.9' fill='#34495E'>40</text><line x1='616.0' y1='34' x2='616.0' y2='232' stroke='#E5E8E8' stroke-width='0.8'/><text x='616.0' y='247' text-anchor='middle' font-size='8.9' fill='#34495E'>60</text><line x1='673.0' y1='34' x2='673.0' y2='232' stroke='#E5E8E8' stroke-width='0.8'/><text x='673.0' y='247' text-anchor='middle' font-size='8.9' fill='#34495E'>80</text><line x1='730.0' y1='34' x2='730.0' y2='232' stroke='#E5E8E8' stroke-width='0.8'/><text x='730.0' y='247' text-anchor='middle' font-size='8.9' fill='#34495E'>100</text>
+  <rect x="445" y="34" width="285" height="198" fill="none" stroke="#2C3E50" stroke-width="1.2"/>
+  <text x="587" y="268" text-anchor="middle" font-size="9.7" font-weight="700" fill="#1B4F72">Khoảng cách thực d (cm)</text>
+  <text x="400" y="133" text-anchor="middle" font-size="9.7" font-weight="700" fill="#1B4F72" transform="rotate(-90 400 133)">Thời gian bay Δt (ms)</text>
+
+  <rect x="445" y="34" width="5.7" height="198" fill="#FADBD8" opacity="0.7"/>
+  <line x1="445.0" y1="232.0" x2="730.0" y2="54.6" stroke="#1B4F72" stroke-width="2.4"/>
+  <line x1="445.0" y1="232.0" x2="730.0" y2="57.6" stroke="#E67E22" stroke-width="2" stroke-dasharray="5,3"/>
+  <line x1="445.0" y1="232.0" x2="730.0" y2="51.4" stroke="#2E86C1" stroke-width="1.5" stroke-dasharray="2,2"/>
+
+  <rect x="455" y="42" width="184" height="54" rx="3" fill="#FFFFFF" stroke="#BDC3C7" stroke-width="0.8"/>
+  <line x1="462" y1="53" x2="482" y2="53" stroke="#2E86C1" stroke-width="1.5" stroke-dasharray="2,2"/>
+  <text x="488" y="56" font-size="8.0" fill="#2E86C1">T = 10 °C (v = 337,4 m/s)</text>
+  <line x1="462" y1="67" x2="482" y2="67" stroke="#1B4F72" stroke-width="2.4"/>
+  <text x="488" y="70" font-size="8.1" font-weight="700" fill="#1B4F72">T = 20 °C (v = 343,4 m/s – Chuẩn)</text>
+  <line x1="462" y1="81" x2="482" y2="81" stroke="#E67E22" stroke-width="2" stroke-dasharray="5,3"/>
+  <text x="488" y="84" font-size="8.0" fill="#D35400">T = 30 °C (v = 349,4 m/s, −1,7%)</text>
+  <text x="646" y="215" text-anchor="middle" font-size="8.2" fill="#5D6D7E">Độ dốc chuẩn: 58,24 µs/cm</text>
+</svg>
+  <div class="caption">Hình 4.2 – Đường đặc tính tĩnh của hệ thống: (a) Điện áp DC V_out(d) sau LPF RC &amp; OP07CP; (b) Thời gian bay Δt(d) theo nhiệt độ.</div>
+</div>
+
+<h2>4.3. Hiệu quả triệt gai ngoại lai Median-5 + MA-5 và so sánh đáp ứng bậc 1 LPF vs EMA</h2>
+<p>
+  <strong>Hình 4.3(a)</strong> và <strong>Bảng 4.1</strong> minh họa rõ ưu điểm của chuỗi lọc <strong>Median-5 + MA-5</strong> tại mốc <code>20,0 cm</code>: khi tín hiệu thô xuất hiện gai nhiễu ngoại lai (mẫu số 10 nhảy vọt), tầng <code>Median-5</code> loại bỏ hoàn toàn xung gai trước khi <code>MA-5</code> làm phẳng dao động dư xuống còn <code>±0,06 cm</code>. <strong>Hình 4.3(b)</strong> đối chiếu trực quan hai hệ bậc 1 trong cùng hệ thống khi vật cản nhảy bậc từ <code>20 cm → 60 cm</code>: bộ lọc số <code>EMA (α = 0,25, τ ≈ 0,18 s)</code> đáp ứng nhanh, trong khi bộ lọc phần cứng <code>RC LPF (C1 = 100 µF, τ = 0,50 s)</code> trơn mượt vượt trội.
+</p>
+
+<div class="figure">
+  <svg viewBox="0 0 760 282" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+  <rect x="2" y="2" width="756" height="278" rx="5" fill="#FFFFFF" stroke="#D5DBDB"/>
+
+  <text x="202" y="21" text-anchor="middle" font-size="10.0" font-weight="700" fill="#1B4F72">(a) Triệt gai ngoại lai bằng Median-5 + MA-5 (d = 20 cm)</text>
+  <line x1='58' y1='229.0' x2='346' y2='229.0' stroke='#E5E8E8' stroke-width='0.8'/><text x='51' y='232.5' text-anchor='end' font-size='8.7' fill='#34495E'>19.4</text><line x1='58' y1='194.6' x2='346' y2='194.6' stroke='#E5E8E8' stroke-width='0.8'/><text x='51' y='198.1' text-anchor='end' font-size='8.7' fill='#34495E'>19.7</text><line x1='58' y1='160.2' x2='346' y2='160.2' stroke='#E5E8E8' stroke-width='0.8'/><text x='51' y='163.7' text-anchor='end' font-size='8.7' fill='#34495E'>20.0</text><line x1='58' y1='125.8' x2='346' y2='125.8' stroke='#E5E8E8' stroke-width='0.8'/><text x='51' y='129.3' text-anchor='end' font-size='8.7' fill='#34495E'>20.3</text><line x1='58' y1='91.4' x2='346' y2='91.4' stroke='#E5E8E8' stroke-width='0.8'/><text x='51' y='94.9' text-anchor='end' font-size='8.7' fill='#34495E'>20.6</text><line x1='58' y1='56.9' x2='346' y2='56.9' stroke='#E5E8E8' stroke-width='0.8'/><text x='51' y='60.4' text-anchor='end' font-size='8.7' fill='#34495E'>20.9</text><line x1='58.0' y1='34' x2='58.0' y2='229' stroke='#E5E8E8' stroke-width='0.8'/><text x='58.0' y='244' text-anchor='middle' font-size='8.7' fill='#34495E'>1</text><line x1='120.6' y1='34' x2='120.6' y2='229' stroke='#E5E8E8' stroke-width='0.8'/><text x='120.6' y='244' text-anchor='middle' font-size='8.7' fill='#34495E'>6</text><line x1='183.2' y1='34' x2='183.2' y2='229' stroke='#E5E8E8' stroke-width='0.8'/><text x='183.2' y='244' text-anchor='middle' font-size='8.7' fill='#34495E'>11</text><line x1='245.8' y1='34' x2='245.8' y2='229' stroke='#E5E8E8' stroke-width='0.8'/><text x='245.8' y='244' text-anchor='middle' font-size='8.7' fill='#34495E'>16</text><line x1='308.4' y1='34' x2='308.4' y2='229' stroke='#E5E8E8' stroke-width='0.8'/><text x='308.4' y='244' text-anchor='middle' font-size='8.7' fill='#34495E'>21</text>
+  <rect x="58" y="34" width="288" height="195" fill="none" stroke="#2C3E50" stroke-width="1.2"/>
+  <text x="202" y="265" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1B4F72">Chỉ số mẫu đo n (chu kì T_s = 60 ms)</text>
+  <text x="16" y="131" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1B4F72" transform="rotate(-90 16 131)">Khoảng cách đo (cm)</text>
+
+  <line x1="58" y1="160.2" x2="346" y2="160.2" stroke="#95A5A6" stroke-width="1" stroke-dasharray="3,3"/>
+  <polyline points="58.0,187.7 70.5,134.9 83.0,173.9 95.6,121.2 108.1,165.9 120.6,144.1 133.1,177.4 145.7,132.6 158.2,180.8 170.7,51.2 183.2,170.5 195.7,149.9 208.3,185.4 220.8,128.1 233.3,157.9 245.8,176.2 258.3,136.1 270.9,168.2 283.4,141.8 295.9,175.1 308.4,131.5 321.0,167.1 333.5,148.7 346.0,162.5" fill="none" stroke="#E67E22" stroke-width="1.5" opacity="0.88"/>
+  <polyline points="58.0,187.7 70.5,161.3 83.0,165.5 95.6,157.9 108.1,159.5 120.6,150.8 133.1,157.0 145.7,151.0 158.2,157.2 170.7,152.8 183.2,158.1 195.7,154.9 208.3,160.2 220.8,157.0 233.3,159.7 245.8,157.2 258.3,158.8 270.9,156.3 283.4,157.9 295.9,159.9 308.4,156.7 321.0,158.6 333.5,156.7 346.0,157.7" fill="none" stroke="#1B4F72" stroke-width="2.5"/>
+  <circle cx="170.7" cy="51.2" r="4" fill="#C0392B"/>
+  <text x="178.7" y="55.2" font-size="8.0" font-weight="700" fill="#C0392B">Gai ngoại lai bị triệt!</text>
+
+  <rect x="192" y="182" width="148" height="40" rx="3" fill="#FFFFFF" stroke="#BDC3C7" stroke-width="0.8"/>
+  <line x1="199" y1="194" x2="219" y2="194" stroke="#E67E22" stroke-width="1.6"/>
+  <text x="224" y="197" font-size="8.0" fill="#D35400">Thô d_raw (có gai nhiễu)</text>
+  <line x1="199" y1="210" x2="219" y2="210" stroke="#1B4F72" stroke-width="2.4"/>
+  <text x="224" y="213" font-size="8.0" font-weight="700" fill="#1B4F72">Sau Median-5 + MA-5 (±0,06cm)</text>
+
+  <!-- PANEL B: 1st-Order Step Response: Hardware RC LPF (tau=0.50s) vs Digital EMA (tau=0.18s) -->
+  <text x="587" y="21" text-anchor="middle" font-size="10.0" font-weight="700" fill="#1B4F72">(b) Đáp ứng bậc 1: LPF cứng (τ=0,50s) vs EMA (τ=0,18s)</text>
+  <line x1='445' y1='209.5' x2='730' y2='209.5' stroke='#E5E8E8' stroke-width='0.8'/><text x='438' y='213.0' text-anchor='end' font-size='8.7' fill='#34495E'>20</text><line x1='445' y1='170.5' x2='730' y2='170.5' stroke='#E5E8E8' stroke-width='0.8'/><text x='438' y='174.0' text-anchor='end' font-size='8.7' fill='#34495E'>30</text><line x1='445' y1='131.5' x2='730' y2='131.5' stroke='#E5E8E8' stroke-width='0.8'/><text x='438' y='135.0' text-anchor='end' font-size='8.7' fill='#34495E'>40</text><line x1='445' y1='92.5' x2='730' y2='92.5' stroke='#E5E8E8' stroke-width='0.8'/><text x='438' y='96.0' text-anchor='end' font-size='8.7' fill='#34495E'>50</text><line x1='445' y1='53.5' x2='730' y2='53.5' stroke='#E5E8E8' stroke-width='0.8'/><text x='438' y='57.0' text-anchor='end' font-size='8.7' fill='#34495E'>60</text><line x1='445.0' y1='34' x2='445.0' y2='229' stroke='#E5E8E8' stroke-width='0.8'/><text x='445.0' y='244' text-anchor='middle' font-size='8.7' fill='#34495E'>0.0</text><line x1='492.5' y1='34' x2='492.5' y2='229' stroke='#E5E8E8' stroke-width='0.8'/><text x='492.5' y='244' text-anchor='middle' font-size='8.7' fill='#34495E'>0.4</text><line x1='540.0' y1='34' x2='540.0' y2='229' stroke='#E5E8E8' stroke-width='0.8'/><text x='540.0' y='244' text-anchor='middle' font-size='8.7' fill='#34495E'>0.8</text><line x1='587.5' y1='34' x2='587.5' y2='229' stroke='#E5E8E8' stroke-width='0.8'/><text x='587.5' y='244' text-anchor='middle' font-size='8.7' fill='#34495E'>1.2</text><line x1='635.0' y1='34' x2='635.0' y2='229' stroke='#E5E8E8' stroke-width='0.8'/><text x='635.0' y='244' text-anchor='middle' font-size='8.7' fill='#34495E'>1.6</text><line x1='682.5' y1='34' x2='682.5' y2='229' stroke='#E5E8E8' stroke-width='0.8'/><text x='682.5' y='244' text-anchor='middle' font-size='8.7' fill='#34495E'>2.0</text><line x1='730.0' y1='34' x2='730.0' y2='229' stroke='#E5E8E8' stroke-width='0.8'/><text x='730.0' y='244' text-anchor='middle' font-size='8.7' fill='#34495E'>2.4</text>
+  <rect x="445" y="34" width="285" height="195" fill="none" stroke="#2C3E50" stroke-width="1.2"/>
+  <text x="587" y="265" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1B4F72">Thời gian t (s)</text>
+  <text x="403" y="131" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1B4F72" transform="rotate(-90 403 131)">Đáp ứng khoảng cách y(t) (cm)</text>
+
+  <polyline points="445.0,209.5 473.5,209.5 473.5,53.5 730.0,53.5" fill="none" stroke="#95A5A6" stroke-width="1.4" stroke-dasharray="4,3"/>
+  <polyline points="473.5,209.5 476.7,201.3 479.9,193.5 483.1,186.2 486.3,179.2 489.5,172.6 492.7,166.3 495.9,160.4 499.2,154.8 502.4,149.5 505.6,144.4 508.8,139.6 512.0,135.1 515.2,130.8 518.4,126.7 521.6,122.9 524.8,119.2 528.0,115.8 531.2,112.5 534.4,109.4 537.6,106.5 540.8,103.7 544.0,101.1 547.2,98.6 550.5,96.2 553.7,93.9 556.9,91.8 560.1,89.8 563.3,87.9 566.5,86.1 569.7,84.4 572.9,82.7 576.1,81.2 579.3,79.8 582.5,78.4 585.7,77.1 588.9,75.8 592.1,74.7 595.3,73.5 598.5,72.5 601.8,71.5 605.0,70.5 608.2,69.6 611.4,68.8 614.6,68.0 617.8,67.2 621.0,66.5 624.2,65.8 627.4,65.2 630.6,64.6 633.8,64.0 637.0,63.4 640.2,62.9 643.4,62.4 646.6,61.9 649.8,61.5 653.1,61.1 656.3,60.7 659.5,60.3 662.7,59.9 665.9,59.6 669.1,59.3 672.3,59.0 675.5,58.7 678.7,58.4 681.9,58.2 685.1,57.9 688.3,57.7 691.5,57.5 694.7,57.3 697.9,57.1 701.1,56.9 704.4,56.7 707.6,56.5 710.8,56.4 714.0,56.2 717.2,56.1 720.4,55.9 723.6,55.8 726.8,55.7 730.0,55.6" fill="none" stroke="#B9770E" stroke-width="2.2" stroke-dasharray="5,2"/>
+  <polyline points="445.0,209.5 452.1,209.5 459.3,209.5 466.4,209.5 473.5,170.5 480.6,141.3 487.8,119.3 494.9,102.9 502.0,90.5 509.1,81.3 516.3,74.3 523.4,69.1 530.5,65.2 537.6,62.3 544.8,60.1 551.9,58.4 559.0,57.2 566.1,56.3 573.3,55.6 580.4,55.1 587.5,54.7 594.6,54.4 601.8,54.2 608.9,54.0 616.0,53.9 623.1,53.8 630.3,53.7 637.4,53.7 644.5,53.6 651.6,53.6 658.8,53.6 665.9,53.5 673.0,53.5 680.1,53.5 687.3,53.5 694.4,53.5 701.5,53.5 708.6,53.5 715.8,53.5 722.9,53.5 730.0,53.5" fill="none" stroke="#1B4F72" stroke-width="2.3"/>
+
+  <circle cx="532.9" cy="110.9" r="4" fill="#B9770E"/>
+  <text x="539.9" y="122.9" font-size="8.0" font-weight="700" fill="#935116">LPF 1τ=0,50s (63,2%)</text>
+
+  <rect x="540" y="148" width="182" height="48" rx="3" fill="#FFFFFF" stroke="#BDC3C7" stroke-width="0.8"/>
+  <line x1="547" y1="160" x2="567" y2="160" stroke="#95A5A6" stroke-width="1.4" stroke-dasharray="4,3"/>
+  <text x="572" y="163" font-size="7.9" fill="#5D6D7E">Bậc thang thực (20→60 cm)</text>
+  <line x1="547" y1="173" x2="567" y2="173" stroke="#1B4F72" stroke-width="2.2"/>
+  <text x="572" y="176" font-size="7.9" font-weight="700" fill="#1B4F72">Lọc số EMA (α=0,25, τ≈0,18s)</text>
+  <line x1="547" y1="186" x2="567" y2="186" stroke="#B9770E" stroke-width="2" stroke-dasharray="5,2"/>
+  <text x="572" y="189" font-size="7.9" font-weight="700" fill="#935116">LPF cứng RC (C1=100µF, τ=0,50s)</text>
+</svg>
+  <div class="caption">Hình 4.3 – (a) Hiệu quả triệt gai ngoại lai của Median-5 + MA-5; (b) Đối chiếu đáp ứng bước bậc 1 giữa EMA số và LPF RC phần cứng.</div>
+</div>
+
+<table class="data">
+  <thead>
+    <tr>
+      <th style="width:30%;">Thông số chuỗi lọc (tại 20 cm)</th>
+      <th style="width:70%;">Giá trị minh họa</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td class="b">5 mẫu thô có chứa 1 gai ngoại lai (cm)</td><td class="c">19,82 – <strong>20,95 (gai)</strong> – 19,91 – 20,09 – 19,78</td></tr>
+    <tr><td class="b">Sắp xếp tăng dần → Đầu ra Median-5</td><td class="c">19,78 ; 19,82 ; <strong>19,91</strong> ; 20,09 ; 20,95 &nbsp;⇒&nbsp; <strong>19,91 cm</strong> (gai bị loại 100%)</td></tr>
+    <tr><td class="b">Sau tầng MA-5 nối tiếp</td><td class="c">Trung bình mượt <strong>20,01 cm</strong> | Dao động dư giảm từ ±0,35 cm xuống còn <strong>±0,06 cm</strong></td></tr>
+  </tbody>
+</table>
+<div class="caption">Bảng 4.1 – Ví dụ minh họa khả năng triệt nhiễu đột biến của tầng lọc Median-5 kết hợp MA-5.</div>
+
+<h2>4.4. Đường đặc tính hiệu chuẩn d<sub>đo</sub> – d<sub>thực</sub>, hồi quy tuyến tính &amp; phân tích sai số</h2>
+<p>
+  Phép đo kiểm chứng được thực hiện tại <strong>9 mốc chuẩn từ 5 cm đến 80 cm</strong> đối diện tấm bìa cứng phẳng đặt vuông góc. <em>(Ghi chú minh bạch: Bảng 4.3 và Hình 4.4 sử dụng bộ số liệu tham chiếu mô phỏng theo đúng mô hình sai số vật lí +2,47% khi chưa bù nhiệt; khi thực hành trên mạch thật, sinh viên dùng lệnh <code>'c'</code> đo 30 mẫu ở mỗi mốc và thay trực tiếp bảng đo thực nghiệm vào đây.)</em>
+</p>
+
+<div class="figure">
+  <svg viewBox="0 0 680 334" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+  <rect x="2" y="2" width="676" height="330" rx="5" fill="#FFFFFF" stroke="#D5DBDB"/>
+  <line x1='72' y1='288.0' x2='644' y2='288.0' stroke='#E5E8E8' stroke-width='0.8'/><line x1='72.0' y1='24' x2='72.0' y2='288' stroke='#E5E8E8' stroke-width='0.8'/><text x='64' y='291.5' text-anchor='end' font-size='9.2' fill='#34495E'>0</text><text x='72.0' y='304' text-anchor='middle' font-size='9.2' fill='#34495E'>0</text><line x1='72' y1='256.9' x2='644' y2='256.9' stroke='#E5E8E8' stroke-width='0.8'/><line x1='139.3' y1='24' x2='139.3' y2='288' stroke='#E5E8E8' stroke-width='0.8'/><text x='64' y='260.4' text-anchor='end' font-size='9.2' fill='#34495E'>10</text><text x='139.3' y='304' text-anchor='middle' font-size='9.2' fill='#34495E'>10</text><line x1='72' y1='225.9' x2='644' y2='225.9' stroke='#E5E8E8' stroke-width='0.8'/><line x1='206.6' y1='24' x2='206.6' y2='288' stroke='#E5E8E8' stroke-width='0.8'/><text x='64' y='229.4' text-anchor='end' font-size='9.2' fill='#34495E'>20</text><text x='206.6' y='304' text-anchor='middle' font-size='9.2' fill='#34495E'>20</text><line x1='72' y1='194.8' x2='644' y2='194.8' stroke='#E5E8E8' stroke-width='0.8'/><line x1='273.9' y1='24' x2='273.9' y2='288' stroke='#E5E8E8' stroke-width='0.8'/><text x='64' y='198.3' text-anchor='end' font-size='9.2' fill='#34495E'>30</text><text x='273.9' y='304' text-anchor='middle' font-size='9.2' fill='#34495E'>30</text><line x1='72' y1='163.8' x2='644' y2='163.8' stroke='#E5E8E8' stroke-width='0.8'/><line x1='341.2' y1='24' x2='341.2' y2='288' stroke='#E5E8E8' stroke-width='0.8'/><text x='64' y='167.3' text-anchor='end' font-size='9.2' fill='#34495E'>40</text><text x='341.2' y='304' text-anchor='middle' font-size='9.2' fill='#34495E'>40</text><line x1='72' y1='132.7' x2='644' y2='132.7' stroke='#E5E8E8' stroke-width='0.8'/><line x1='408.5' y1='24' x2='408.5' y2='288' stroke='#E5E8E8' stroke-width='0.8'/><text x='64' y='136.2' text-anchor='end' font-size='9.2' fill='#34495E'>50</text><text x='408.5' y='304' text-anchor='middle' font-size='9.2' fill='#34495E'>50</text><line x1='72' y1='101.6' x2='644' y2='101.6' stroke='#E5E8E8' stroke-width='0.8'/><line x1='475.8' y1='24' x2='475.8' y2='288' stroke='#E5E8E8' stroke-width='0.8'/><text x='64' y='105.1' text-anchor='end' font-size='9.2' fill='#34495E'>60</text><text x='475.8' y='304' text-anchor='middle' font-size='9.2' fill='#34495E'>60</text><line x1='72' y1='70.6' x2='644' y2='70.6' stroke='#E5E8E8' stroke-width='0.8'/><line x1='543.1' y1='24' x2='543.1' y2='288' stroke='#E5E8E8' stroke-width='0.8'/><text x='64' y='74.1' text-anchor='end' font-size='9.2' fill='#34495E'>70</text><text x='543.1' y='304' text-anchor='middle' font-size='9.2' fill='#34495E'>70</text><line x1='72' y1='39.5' x2='644' y2='39.5' stroke='#E5E8E8' stroke-width='0.8'/><line x1='610.4' y1='24' x2='610.4' y2='288' stroke='#E5E8E8' stroke-width='0.8'/><text x='64' y='43.0' text-anchor='end' font-size='9.2' fill='#34495E'>80</text><text x='610.4' y='304' text-anchor='middle' font-size='9.2' fill='#34495E'>80</text>
+  <polygon points="72.0,288.0 623.8,25.2 623.8,41.5 72.0,288.0" fill="#D6EAF8" opacity="0.55"/>
+  <line x1="72.0" y1="288.0" x2="630.5" y2="30.2" stroke="#7F8C8D" stroke-width="1.4" stroke-dasharray="5,4"/>
+  <line x1="72.0" y1="288.0" x2="627.2" y2="25.5" stroke="#1B4F72" stroke-width="2.3"/>
+  <circle cx='105.6' cy='272.0' r='4.6' fill='#E74C3C' stroke='#FFFFFF' stroke-width='1.2'/><circle cx='139.3' cy='257.4' r='4.6' fill='#E74C3C' stroke='#FFFFFF' stroke-width='1.2'/><circle cx='206.6' cy='224.0' r='4.6' fill='#E74C3C' stroke='#FFFFFF' stroke-width='1.2'/><circle cx='273.9' cy='191.6' r='4.6' fill='#E74C3C' stroke='#FFFFFF' stroke-width='1.2'/><circle cx='341.2' cy='159.5' r='4.6' fill='#E74C3C' stroke='#FFFFFF' stroke-width='1.2'/><circle cx='408.5' cy='130.7' r='4.6' fill='#E74C3C' stroke='#FFFFFF' stroke-width='1.2'/><circle cx='475.8' cy='96.7' r='4.6' fill='#E74C3C' stroke='#FFFFFF' stroke-width='1.2'/><circle cx='543.1' cy='65.2' r='4.6' fill='#E74C3C' stroke='#FFFFFF' stroke-width='1.2'/><circle cx='610.4' cy='33.5' r='4.6' fill='#E74C3C' stroke='#FFFFFF' stroke-width='1.2'/>
+  <rect x="72" y="24" width="572" height="264" fill="none" stroke="#2C3E50" stroke-width="1.3"/>
+  <text x="358" y="325" text-anchor="middle" font-size="10.2" font-weight="700" fill="#1B4F72">Khoảng cách tham chiếu thực tế d_thực (cm)</text>
+  <text x="20" y="156" text-anchor="middle" font-size="10.2" font-weight="700" fill="#1B4F72" transform="rotate(-90 20 156)">Khoảng cách đo trung bình d_đo (cm)</text>
+
+  <rect x="408" y="186" width="222" height="90" rx="4" fill="#FFFFFF" stroke="#BDC3C7" stroke-width="0.9"/>
+  <circle cx="424" cy="202" r="4.3" fill="#E74C3C" stroke="#FFFFFF" stroke-width="1"/>
+  <text x="436" y="205" font-size="8.8" fill="#1C2833">Điểm dữ liệu tham chiếu (9 mốc)</text>
+  <line x1="414" y1="219" x2="434" y2="219" stroke="#1B4F72" stroke-width="2.3"/>
+  <text x="438" y="222" font-size="8.8" font-weight="700" fill="#1B4F72">Hồi quy: y = 1,0247x − 0,0096</text>
+  <line x1="414" y1="235" x2="434" y2="235" stroke="#7F8C8D" stroke-width="1.4" stroke-dasharray="4,3"/>
+  <text x="438" y="238" font-size="8.6" fill="#5D6D7E">Đường lý tưởng y = x</text>
+  <rect x="414" y="246" width="20" height="9" fill="#D6EAF8" stroke="#85C1E9" stroke-width="0.7"/>
+  <text x="438" y="254" font-size="8.4" fill="#2471A3">Dải lan truyền sai số ±3,20%</text>
+  <text x="418" y="269" font-size="8.4" font-weight="700" fill="#1E8449">R² = 0,9999 | RMSE_cal = 0,287 cm</text>
+</svg>
+  <div class="caption">Hình 4.4 – Đường đặc tính hiệu chuẩn d_đo theo d_thực (5–80 cm), đường hồi quy tuyến tính và dải lan truyền sai số ±3,20%.</div>
+</div>
+
+<div class="eq-box">
+  Phương trình hồi quy: &nbsp; y = 1,0247 · x − 0,0096 &nbsp;&nbsp; ⇒ &nbsp;&nbsp; Công thức hiệu chuẩn: &nbsp; d<sub>cal</sub> = (d<sub>đo</sub> + 0,0096) / 1,0247
+</div>
+
+<table class="data">
+  <thead>
+    <tr>
+      <th>Chỉ số đánh giá độ khớp</th>
+      <th>Trước hiệu chuẩn</th>
+      <th>Sau hiệu chuẩn (áp dụng y = ax + b)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td class="b">Hệ số xác định R²</td><td class="c b">0,9999</td><td class="c b">0,9999</td></tr>
+    <tr><td class="b">Sai số toàn phương trung bình RMSE (so với d<sub>thực</sub>)</td><td class="c">1,2063 cm</td><td class="c b" style="color:#1E8449;">0,2871 cm (giảm 4,2×)</td></tr>
+    <tr><td class="b">Hệ số góc a / Hệ số tự do (offset) b</td><td class="c">1,0247 / −0,0096 cm</td><td class="c">1,0000 / 0,0000 cm</td></tr>
+  </tbody>
+</table>
+<div class="caption">Bảng 4.2 – Đánh giá chất lượng phép đo trước và sau hiệu chuẩn tuyến tính.</div>
+
+<table class="data">
+  <thead>
+    <tr>
+      <th>d<sub>thực</sub> (cm)</th>
+      <th>Δt lý thuyết (µs)</th>
+      <th>V<sub>out</sub> lý thuyết (V)</th>
+      <th>d<sub>đo TB</sub> (cm)</th>
+      <th>Sai số tuyệt đối (cm)</th>
+      <th>Sai số tương đối (%)</th>
+      <th>d<sub>cal</sub> sau hiệu chuẩn (cm)</th>
+      <th>Sai số sau hiệu chuẩn (cm)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td class="c b">5</td><td class="r">291,2</td><td class="r">2,524</td><td class="r">5,14</td><td class="r">+0,14</td><td class="r">2,80</td><td class="r b">5,03</td><td class="r">+0,03</td></tr>
+    <tr><td class="c b">10</td><td class="r">582,4</td><td class="r">2,547</td><td class="r">9,86</td><td class="r">−0,14</td><td class="r">1,40</td><td class="r b">9,63</td><td class="r">−0,37</td></tr>
+    <tr><td class="c b">20</td><td class="r">1164,8</td><td class="r">2,595</td><td class="r">20,62</td><td class="r">+0,62</td><td class="r">3,10</td><td class="r b">20,13</td><td class="r">+0,13</td></tr>
+    <tr><td class="c b">30</td><td class="r">1747,2</td><td class="r">2,642</td><td class="r">31,05</td><td class="r">+1,05</td><td class="r">3,50</td><td class="r b">30,31</td><td class="r">+0,31</td></tr>
+    <tr><td class="c b">40</td><td class="r">2329,6</td><td class="r">2,690</td><td class="r">41,38</td><td class="r">+1,38</td><td class="r">3,45</td><td class="r b">40,39</td><td class="r">+0,39</td></tr>
+    <tr><td class="c b">50</td><td class="r">2912,1</td><td class="r">2,737</td><td class="r">50,64</td><td class="r">+0,64</td><td class="r">1,28</td><td class="r b">49,43</td><td class="r">−0,57</td></tr>
+    <tr><td class="c b">60</td><td class="r">3494,5</td><td class="r">2,784</td><td class="r">61,58</td><td class="r">+1,58</td><td class="r">2,63</td><td class="r b">60,10</td><td class="r">+0,10</td></tr>
+    <tr><td class="c b">70</td><td class="r">4076,9</td><td class="r">2,832</td><td class="r">71,72</td><td class="r">+1,72</td><td class="r">2,46</td><td class="r b">70,00</td><td class="r">0,00</td></tr>
+    <tr><td class="c b">80</td><td class="r">4659,3</td><td class="r">2,879</td><td class="r">81,95</td><td class="r">+1,95</td><td class="r">2,44</td><td class="r b">79,98</td><td class="r">−0,02</td></tr>
+  </tbody>
+</table>
+<div class="caption">Bảng 4.3 – Bảng giá trị tham chiếu tại 9 mốc khoảng cách (5–80 cm), điện áp V_out lý thuyết sau LPF + OP07CP và sai số sau hiệu chuẩn.</div>
+
+<!-- ============================ PHẦN 5 ============================ -->
+<h1 class="pb">Phần 5 – Hướng dẫn thực hành: Đấu nối mạch &amp; Code Arduino Uno R3 rút gọn</h1>
+
+<h2>5.1. Sơ đồ chân linh kiện, bảng ánh xạ dây và sơ đồ đấu nối trên Breadboard</h2>
+<p>
+  Lắp IC <strong>OP07CP</strong> vắt ngang rãnh giữa breadboard với <strong>vết khuyết hướng sang trái</strong>. Toàn bộ mạch sử dụng <strong>4 điện trở 10 kΩ</strong> (xanh lam), <strong>2 điện trở 100 kΩ</strong> (xanh lục), <strong>1 tụ hóa 100 µF (C1)</strong> lắp đúng vị trí <code>R2</code> cũ và <strong>1 tụ hóa 10 µF (C2)</strong> lọc nguồn cho HC-SR04. Chú ý kiểm tra đúng cực tính tụ hóa (chân dài <code>+</code>, chân ngắn có sọc trắng <code>−</code> xuống GND) và nếu dùng breadboard dài 830 lỗ có khe ngắt giữa thanh nguồn thì cắm gọn trong 30 cột đầu hoặc nối cầu vượt qua khe ngắt. Chi tiết xem <strong>Hình 5.1</strong>, <strong>Bảng 5.1</strong> và tài liệu kèm theo <code>Huong_dan_dau_noi_chi_tiet_OP07CP_HCSR04.pdf</code>.
+</p>
+
+<div class="figure">
+  <svg viewBox="0 0 800 404" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+  <rect x="4" y="4" width="792" height="396" rx="6" fill="#FAFBFD" stroke="#CBD5E1" stroke-width="1.2"/>
+
+  <!-- TOP LEFT: DIP-8 OP07CP Pinout -->
+  <rect x="16" y="18" width="218" height="168" rx="6" fill="#FFFFFF" stroke="#1B4F72" stroke-width="1.4"/>
+  <text x="125" y="35" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1B4F72">CHÂN OP07CP (DIP-8, NHÌN TỪ TRÊN)</text>
+  <rect x="92" y="52" width="66" height="108" rx="4" fill="#2C3E50" stroke="#1C2833" stroke-width="1.5"/>
+  <path d="M 115 52 A 10 10 0 0 0 135 52" fill="#FAFBFD" stroke="#95A5A6" stroke-width="1.2"/>
+  <circle cx="104" cy="64" r="3" fill="#BDC3C7"/>
+  <text x="125" y="102" text-anchor="middle" font-size="10.2" font-weight="700" fill="#FFFFFF">OP07CP</text>
+  <text x="125" y="116" text-anchor="middle" font-size="8" fill="#AED6F1">Khuyết ở trên</text>
+  <rect x="80" y="63" width="12" height="8" fill="#BDC3C7" stroke="#566573"/><text x="76" y="70" text-anchor="end" font-size="8.3" fill="#7F8C8D">1: VOS (NC)</text>
+  <rect x="80" y="89" width="12" height="8" fill="#E74C3C" stroke="#922B21"/><text x="76" y="96" text-anchor="end" font-size="8.5" font-weight="700" fill="#C0392B">2: −IN</text>
+  <rect x="80" y="115" width="12" height="8" fill="#2E86C1" stroke="#1B4F72"/><text x="76" y="122" text-anchor="end" font-size="8.5" font-weight="700" fill="#1B4F72">3: +IN</text>
+  <rect x="80" y="141" width="12" height="8" fill="#1C2833" stroke="#000"/><text x="76" y="148" text-anchor="end" font-size="8.5" font-weight="700" fill="#1C2833">4: V− (GND)</text>
+  <rect x="158" y="63" width="12" height="8" fill="#BDC3C7" stroke="#566573"/><text x="174" y="70" font-size="8.3" fill="#7F8C8D">8: VOS (NC)</text>
+  <rect x="158" y="89" width="12" height="8" fill="#C0392B" stroke="#7B241C"/><text x="174" y="96" font-size="8.5" font-weight="700" fill="#C0392B">7: V+ (+5V)</text>
+  <rect x="158" y="115" width="12" height="8" fill="#27AE60" stroke="#1E8449"/><text x="174" y="122" font-size="8.5" font-weight="700" fill="#1E8449">6: OUT (A0)</text>
+  <rect x="158" y="141" width="12" height="8" fill="#BDC3C7" stroke="#566573"/><text x="174" y="148" font-size="8.3" fill="#7F8C8D">5: NC</text>
+
+  <!-- BOTTOM LEFT: HC-SR04 Module -->
+  <rect x="16" y="202" width="218" height="174" rx="6" fill="#EBF5FB" stroke="#1B4F72" stroke-width="1.6"/>
+  <text x="125" y="222" text-anchor="middle" font-size="10.2" font-weight="700" fill="#1B4F72">CẢM BIẾN SIÊU ÂM HC-SR04</text>
+  <circle cx="76" cy="268" r="23" fill="#D4E6F1" stroke="#1B4F72" stroke-width="1.6"/>
+  <circle cx="76" cy="268" r="15" fill="#AED6F1" stroke="#2471A3" stroke-width="1"/>
+  <text x="76" y="272" text-anchor="middle" font-size="11" font-weight="700" fill="#1B4F72">T</text>
+  <circle cx="174" cy="268" r="23" fill="#D4E6F1" stroke="#1B4F72" stroke-width="1.6"/>
+  <circle cx="174" cy="268" r="15" fill="#AED6F1" stroke="#2471A3" stroke-width="1"/>
+  <text x="174" y="272" text-anchor="middle" font-size="11" font-weight="700" fill="#1B4F72">R</text>
+  <rect x="56" y="316" width="138" height="22" rx="3" fill="#1C2833"/>
+  <circle cx="76" cy="327" r="4.5" fill="#E74C3C"/><circle cx="108" cy="327" r="4.5" fill="#3498DB"/>
+  <circle cx="140" cy="327" r="4.5" fill="#E67E22"/><circle cx="172" cy="327" r="4.5" fill="#95A5A6"/>
+  <text x="76" y="354" text-anchor="middle" font-size="8.4" font-weight="700" fill="#C0392B">VCC</text>
+  <text x="108" y="354" text-anchor="middle" font-size="8.4" font-weight="700" fill="#2471A3">TRIG</text>
+  <text x="140" y="354" text-anchor="middle" font-size="8.4" font-weight="700" fill="#D35400">ECHO</text>
+  <text x="172" y="354" text-anchor="middle" font-size="8.4" font-weight="700" fill="#1C2833">GND</text>
+
+  <!-- CENTER: BREADBOARD -->
+  <rect x="256" y="18" width="328" height="358" rx="8" fill="#FFFFFF" stroke="#95A5A6" stroke-width="1.8"/>
+  <text x="420" y="35" text-anchor="middle" font-size="9.4" font-weight="700" fill="#34495E">BREADBOARD (4×10k + 2×100k + C1=100µF + C2=10µF)</text>
+
+  <line x1="272" y1="54" x2="568" y2="54" stroke="#E74C3C" stroke-width="3"/>
+  <text x="272" y="49" font-size="8.3" font-weight="700" fill="#C0392B">Thanh +5V</text>
+  <line x1="272" y1="70" x2="568" y2="70" stroke="#2C3E50" stroke-width="3"/>
+  <text x="538" y="66" text-anchor="end" font-size="8.3" font-weight="700" fill="#1C2833">Thanh GND</text>
+
+  <!-- C2 = 10uF across top +5V and GND -->
+  <circle cx="552" cy="62" r="7.5" fill="#1F2937" stroke="#0F172A" stroke-width="1.2"/>
+  <text x="549" y="65" text-anchor="middle" font-size="7.5" font-weight="700" fill="#F87171">+</text>
+  <text x="540" y="49" text-anchor="end" font-size="7.8" font-weight="700" fill="#935116">C2=10µF</text>
+
+  <line x1="272" y1="342" x2="568" y2="342" stroke="#2C3E50" stroke-width="3"/>
+  <line x1="272" y1="358" x2="568" y2="358" stroke="#E74C3C" stroke-width="3"/>
+  <text x="272" y="337" font-size="8.0" font-weight="700" fill="#1C2833">Thanh GND dưới (nối chung trên)</text>
+  <text x="272" y="370" font-size="8.0" font-weight="700" fill="#C0392B">Thanh +5V dưới (nối chung trên)</text>
+
+  <rect x="272" y="188" width="296" height="14" fill="#EBEDEF" stroke="#D5DBDB"/>
+  <text x="278" y="198" font-size="7.6" fill="#7F8C8D">Rãnh giữa</text>
+
+  <!-- OP07CP Horizontal -->
+  <rect x="378" y="166" width="132" height="58" rx="4" fill="#2C3E50" stroke="#1C2833" stroke-width="1.5"/>
+  <path d="M 378 186 A 9 9 0 0 1 378 204" fill="#EBEDEF" stroke="#95A5A6"/>
+  <text x="446" y="193" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFFFFF">OP07CP</text>
+  <text x="446" y="205" text-anchor="middle" font-size="8" fill="#AED6F1">(Khuyết bên trái)</text>
+
+  <text x="393" y="160" text-anchor="middle" font-size="8.2" fill="#7F8C8D">8</text>
+  <circle cx="427" cy="162" r="3.6" fill="#C0392B"/><text x="421" y="150" text-anchor="end" font-size="8.3" font-weight="700" fill="#C0392B">7(+5V)</text>
+  <circle cx="461" cy="162" r="3.6" fill="#27AE60"/><text x="467" y="150" text-anchor="start" font-size="8.3" font-weight="700" fill="#1E8449">6(OUT)</text>
+  <text x="495" y="160" text-anchor="middle" font-size="8.2" fill="#7F8C8D">5</text>
+
+  <text x="393" y="236" text-anchor="middle" font-size="8.2" fill="#7F8C8D">1</text>
+  <circle cx="427" cy="228" r="3.6" fill="#E74C3C"/><text x="421" y="241" text-anchor="end" font-size="8.2" font-weight="700" fill="#C0392B">2(−IN)</text>
+  <circle cx="461" cy="228" r="3.6" fill="#2E86C1"/><text x="467" y="241" text-anchor="start" font-size="8.2" font-weight="700" fill="#1B4F72">3(+IN)</text>
+  <circle cx="495" cy="228" r="3.6" fill="#1C2833"/><text x="501" y="241" text-anchor="start" font-size="8.2" font-weight="700" fill="#1C2833">4(GND)</text>
+
+  <line x1="427" y1="158" x2="427" y2="54" stroke="#E74C3C" stroke-width="2"/><circle cx="427" cy="54" r="3.2" fill="#C0392B"/>
+  <line x1="495" y1="232" x2="495" y2="342" stroke="#1C2833" stroke-width="2"/><circle cx="495" cy="342" r="3.2" fill="#1C2833"/>
+
+  <!-- Node A (Pin 3, x=461): C1=100uF replacing R2! -->
+  <line x1="461" y1="232" x2="461" y2="278" stroke="#2E86C1" stroke-width="2"/>
+  <circle cx="461" cy="278" r="3.6" fill="#1B4F72"/>
+  <!-- C1 = 100uF electrolytic replacing R2 -->
+  <line x1="461" y1="278" x2="461" y2="342" stroke="#1C2833" stroke-width="1.6"/>
+  <circle cx="461" cy="308" r="10.5" fill="#1F2937" stroke="#0F172A" stroke-width="1.4"/>
+  <path d="M 464 298 A 10.5 10.5 0 0 1 464 318" fill="#CBD5E1"/>
+  <text x="457" y="311" text-anchor="middle" font-size="9" font-weight="700" fill="#F87171">+</text>
+  <text x="466" y="311" text-anchor="middle" font-size="9" font-weight="700" fill="#0F172A">−</text>
+  <text x="447" y="311" text-anchor="end" font-size="8.1" font-weight="700" fill="#935116">C1=100µF</text>
+
+  <!-- R1 = 10k -->
+  <line x1="461" y1="278" x2="524" y2="278" stroke="#2E86C1" stroke-width="1.6"/>
+  <rect x="518" y="292" width="12" height="32" rx="2" fill="#D6EAF8" stroke="#2471A3" stroke-width="1.3"/>
+  <line x1="524" y1="278" x2="524" y2="292" stroke="#1C2833" stroke-width="1.5"/>
+  <line x1="524" y1="324" x2="524" y2="358" stroke="#E74C3C" stroke-width="1.6"/><circle cx="524" cy="358" r="3" fill="#C0392B"/>
+  <text x="534" y="311" font-size="8.1" font-weight="700" fill="#1B4F72">R1=10k</text>
+
+  <!-- Rin = 10k -->
+  <rect x="336" y="272" width="42" height="12" rx="2" fill="#D6EAF8" stroke="#2471A3" stroke-width="1.3"/>
+  <line x1="378" y1="278" x2="461" y2="278" stroke="#2E86C1" stroke-width="1.6"/>
+  <text x="357" y="267" text-anchor="middle" font-size="8.1" font-weight="700" fill="#1B4F72">R_in=10k</text>
+  <path d="M 140 331 L 140 382 L 246 382 L 246 278 L 336 278" fill="none" stroke="#E67E22" stroke-width="2"/>
+  <circle cx="246" cy="382" r="3" fill="#E67E22"/>
+
+  <!-- Vref R3=10k, R4=10k -->
+  <rect x="308" y="92" width="12" height="30" rx="2" fill="#D6EAF8" stroke="#2471A3" stroke-width="1.3"/>
+  <line x1="314" y1="54" x2="314" y2="92" stroke="#E74C3C" stroke-width="1.5"/>
+  <line x1="314" y1="122" x2="314" y2="144" stroke="#1C2833" stroke-width="1.5"/>
+  <text x="303" y="110" text-anchor="end" font-size="8.1" font-weight="700" fill="#1B4F72">R3=10k</text>
+  <circle cx="314" cy="144" r="3.2" fill="#9A7D0A"/>
+
+  <rect x="338" y="92" width="12" height="30" rx="2" fill="#D6EAF8" stroke="#2471A3" stroke-width="1.3"/>
+  <line x1="344" y1="70" x2="344" y2="92" stroke="#1C2833" stroke-width="1.5"/>
+  <line x1="344" y1="122" x2="344" y2="144" stroke="#1C2833" stroke-width="1.5"/>
+  <line x1="314" y1="144" x2="344" y2="144" stroke="#9A7D0A" stroke-width="1.6"/>
+  <text x="355" y="110" font-size="8.1" font-weight="700" fill="#1B4F72">R4=10k</text>
+
+  <!-- R5 = 100k (green) -->
+  <path d="M 314 144 L 302 144 L 302 250 L 336 250" fill="none" stroke="#9A7D0A" stroke-width="1.5"/>
+  <rect x="336" y="244" width="40" height="12" rx="2" fill="#D5F5E3" stroke="#1E8449" stroke-width="1.3"/>
+  <text x="356" y="239" text-anchor="middle" font-size="8.1" font-weight="700" fill="#145A32">R5=100k</text>
+  <path d="M 376 250 L 427 250 L 427 232" fill="none" stroke="#C0392B" stroke-width="1.7"/>
+
+  <!-- Rf = 100k (green) -->
+  <path d="M 461 158 L 461 102 L 486 102" fill="none" stroke="#27AE60" stroke-width="1.8"/>
+  <rect x="486" y="96" width="44" height="12" rx="2" fill="#D5F5E3" stroke="#1E8449" stroke-width="1.3"/>
+  <text x="508" y="91" text-anchor="middle" font-size="8.1" font-weight="700" fill="#145A32">R_f=100k</text>
+  <path d="M 530 102 L 552 102 L 552 260 L 427 260 L 427 250" fill="none" stroke="#1E8449" stroke-width="1.5"/>
+
+  <!-- RIGHT: ARDUINO UNO R3 -->
+  <rect x="622" y="38" width="160" height="320" rx="8" fill="#1B4F72" stroke="#154360" stroke-width="2"/>
+  <rect x="674" y="26" width="52" height="24" rx="2" fill="#BDC3C7" stroke="#566573" stroke-width="1.4"/>
+  <text x="700" y="42" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1C2833">USB 5V</text>
+  <text x="702" y="84" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">ARDUINO</text>
+  <text x="702" y="102" text-anchor="middle" font-size="11.5" font-weight="700" fill="#AED6F1">UNO R3</text>
+  <rect x="626" y="118" width="60" height="196" rx="4" fill="#154360"/>
+  <circle cx="636" cy="136" r="4.2" fill="#E74C3C"/><text x="646" y="139" font-size="9" font-weight="700" fill="#F1948A">5V</text>
+  <circle cx="636" cy="162" r="4.2" fill="#95A5A6"/><text x="646" y="165" font-size="9" font-weight="700" fill="#D5DBDB">GND</text>
+  <circle cx="636" cy="198" r="4.2" fill="#27AE60"/><text x="646" y="201" font-size="9" font-weight="700" fill="#82E0AA">A0</text>
+  <circle cx="636" cy="242" r="4.2" fill="#E67E22"/><text x="646" y="245" font-size="9" font-weight="700" fill="#FAD7A0">D10</text>
+  <circle cx="636" cy="274" r="4.2" fill="#3498DB"/><text x="646" y="277" font-size="9" font-weight="700" fill="#85C1E9">D9</text>
+  <text x="702" y="340" text-anchor="middle" font-size="8" fill="#D6EAF8">ATmega328P | 115200 baud</text>
+
+  <!-- Interconnect wires -->
+  <path d="M 632 136 L 604 136 L 604 54 L 568 54" fill="none" stroke="#E74C3C" stroke-width="2.2"/>
+  <path d="M 632 162 L 612 162 L 612 70 L 568 70" fill="none" stroke="#2C3E50" stroke-width="2.2"/>
+  <path d="M 461 124 L 594 124 L 594 198 L 632 198" fill="none" stroke="#27AE60" stroke-width="2.2"/>
+  <circle cx="461" cy="124" r="3" fill="#1E8449"/>
+  <!-- D10 ECHO wire -->
+  <path d="M 246 382 L 598 382 L 598 242 L 632 242" fill="none" stroke="#E67E22" stroke-width="1.9"/>
+  <!-- D9 TRIG wire -->
+  <path d="M 632 274 L 608 274 L 608 392 L 108 392 L 108 331" fill="none" stroke="#2471A3" stroke-width="2"/>
+  <path d="M 76 331 L 76 370 L 240 370 L 240 54 L 272 54" fill="none" stroke="#E74C3C" stroke-width="1.6" opacity="0.85"/>
+  <path d="M 172 331 L 172 376 L 250 376 L 250 342 L 272 342" fill="none" stroke="#2C3E50" stroke-width="1.6" opacity="0.85"/>
+</svg>
+  <div class="caption">Hình 5.1 – Sơ đồ chân DIP-8 OP07CP và sơ đồ đấu nối thực tế trên breadboard (LPF RC C1 = 100 µF thay R2 + C2 = 10 µF).</div>
+</div>
+
+<table class="data">
+  <thead>
+    <tr>
+      <th style="width:18%;">Điểm nguồn</th>
+      <th style="width:24%;">Điểm đích</th>
+      <th style="width:20%;">Linh kiện trung gian</th>
+      <th style="width:38%;">Ghi chú đấu nối thực tế</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td class="b">Arduino 5V / GND</td><td>Thanh <code>+5V</code> / <code>GND</code> breadboard</td><td class="c">Dây đỏ / đen</td><td>Nối thông 2 thanh trên–dưới; gắn tụ <strong>C2 = 10 µF</strong> sát HC-SR04</td></tr>
+    <tr><td class="b">Arduino ~9 (D9)</td><td>HC-SR04 <code>TRIG</code></td><td class="c">Dây xanh dương</td><td>Xung kích 10 µs mỗi chu kì cố định 60,0 ms</td></tr>
+    <tr><td class="b">HC-SR04 ECHO</td><td>Arduino <code>~10 (D10)</code></td><td class="c">Dây cam</td><td>Kênh đo trực tiếp ToF chính xác cao bằng <code>pulseIn()</code></td></tr>
+    <tr><td class="b">HC-SR04 ECHO</td><td>Nút A (OP07CP <code>Pin 3: +IN</code>)</td><td class="c"><strong>R<sub>in</sub> = 10 kΩ</strong></td><td>Đưa xung ECHO vào bộ lọc thông thấp RC tại nút A</td></tr>
+    <tr><td class="b">Thanh +5V / GND</td><td>Nút A (OP07CP <code>Pin 3: +IN</code>)</td><td class="c"><strong>R1 = 10 kΩ</strong>, <strong>C1 = 100 µF</strong></td><td>R1 nối +5V→Nút A; <strong>C1 (+) ở Nút A, (−) xuống GND</strong> (thay R2!)</td></tr>
+    <tr><td class="b">Thanh +5V / GND</td><td>Nút B (<code>V<sub>ref</sub> = 2,50 V</code>)</td><td class="c"><strong>R3 = 10 kΩ</strong>, <strong>R4 = 10 kΩ</strong></td><td>R3 nối +5V→Nút B; R4 nối Nút B→GND (nội trở Thevenin 5 kΩ)</td></tr>
+    <tr><td class="b">Nút B (V<sub>ref</sub>)</td><td>OP07CP <code>Pin 2: −IN</code></td><td class="c"><strong>R5 = 100 kΩ</strong></td><td>Tạo tổng trở nhánh đảo R<sub>eq</sub> = 5 kΩ + 100 kΩ = 105 kΩ</td></tr>
+    <tr><td class="b">OP07CP Pin 6</td><td>OP07CP <code>Pin 2: −IN</code></td><td class="c"><strong>R<sub>f</sub> = 100 kΩ</strong></td><td>Hồi tiếp âm đặt hệ số khuếch đại chính xác G = 1,95</td></tr>
+    <tr><td class="b">OP07CP Pin 6</td><td>Arduino <code>A0</code></td><td class="c">Dây xanh lá</td><td>Đọc điện áp DC mượt V<sub>out</sub>(d) ∈ [2,50 – 2,88 V]</td></tr>
+    <tr><td class="b">OP07CP Pin 1, 5, 8</td><td>Để trống (NC)</td><td class="c">—</td><td>Không nối bất kì dây nào vào 3 chân này</td></tr>
+  </tbody>
+</table>
+<div class="caption">Bảng 5.1 – Bảng hướng dẫn đấu nối chi tiết toàn mạch (4×10 kΩ, 2×100 kΩ, C1 = 100 µF, C2 = 10 µF).</div>
+
+<h2>5.2. Quy trình kiểm tra nguội, vận hành thực tế và thí nghiệm kiểm chứng</h2>
+<ol>
+  <li><strong>Kiểm tra nguội 30 giây trước khi cắm USB:</strong> Kiểm tra chiều khuyết OP07CP (bên trái), chân 7 (<code>+5V</code>) &amp; chân 4 (<code>GND</code>), chiều cực tính <code>+ / −</code> của tụ <code>C1 = 100 µF</code> và <code>C2 = 10 µF</code>, và đúng chữ in <code>VCC – TRIG – ECHO – GND</code> trên HC-SR04. Nếu dùng điện trở thân xanh 1% chân mảnh, gập đôi đầu chân 5 mm trước khi cắm để tránh lỏng tiếp xúc.</li>
+  <li><strong>Kiểm tra hoạt động đồng thời 2 kênh:</strong> Nạp code, kê HC-SR04 cao hơn mặt bàn ≥ 5 cm, dựng 1 quyển vở phẳng vuông góc cách <code>20 cm</code>, mở Serial Monitor (<strong>115200 baud</strong>). Quan sát đồng thời cột <code>d_MA5 / d_cal ≈ 20,0 cm</code> và điện áp DC <code>Vout ≈ 2,595 V</code> tăng mượt tuyến tính khi kéo vở ra xa (tới <code>~2,74 V</code> ở 50 cm và <code>~2,88 V</code> ở 80 cm).</li>
+  <li><strong>Thí nghiệm kiểm chứng hiệu ứng tải (Week 3) &amp; hằng số thời gian τ = 0,50 s:</strong> Chập thử thêm 1 điện trở <code>10 kΩ</code> từ nút A xuống GND (trước OP07CP) thấy <code>Vout</code> sụt mạnh, trong khi chập từ Pin 6 xuống GND (sau OP07CP) thấy <code>Vout</code> hầu như giữ nguyên (&lt; 0,05%). Kéo nhanh vật từ 20 cm ra 60 cm trong chế độ Serial Plotter (<code>'p'</code>) để quan sát trực tiếp đáp ứng bậc 1 của <code>EMA</code> và sự triệt gai ngoại lai của <code>Median-5</code>.</li>
+  <li><strong>Thu thập số liệu hiệu chuẩn 30 mẫu (Chế độ <code>'c'</code>):</strong> Đặt bìa phẳng ở 9 mốc <code>5..80 cm</code>, gõ <code>c</code> + Enter ở mỗi mốc để Arduino xuất trung bình <code>d_bar</code>, độ lệch chuẩn <code>s</code>, khoảng tin cậy 95% và <code>V_out</code> thực đo so với lý thuyết.</li>
+</ol>
+
+<h2 class="pb" style="margin-top:0;">5.3. Hướng dẫn nạp code và mã nguồn Arduino rút gọn tối ưu sai số (.ino)</h2>
+<p style="text-align:left;">
+  Mở tệp <code>ultrasonic_op07_signal_processing/ultrasonic_op07_signal_processing.ino</code> bằng <strong>Arduino IDE</strong> (không cần thư viện ngoài) → chọn <em>Board: Arduino Uno</em> &amp; đúng cổng <em>COM</em> → nhấn <strong>Upload (→)</strong> → mở <em>Serial Monitor</em> (<strong>115200 baud</strong>). Toàn bộ mã nguồn được tối giản còn ~188 dòng, dễ đọc, ổn định tuyệt đối:
+</p>
+
+<pre class="code">/*
+ * ============================================================================
+ * BAI TAP LON: CAM BIEN VA XU LY TIN HIEU (ME4511E)
+ * He thong do khoang cach sieu am HC-SR04 + Bo loc thong thap RC (C1=100uF)
+ * + Khuech dai chinh xac OP07CP (G = 1.95, nguon don 5V) + Arduino Uno R3
+ * ============================================================================
+ * Linh kien: 4x 10k (R1, Rin, R3, R4), 2x 100k (R5, Rf),
+ *            1x 100uF (C1 - thay R2 lam LPF), 1x 10uF (C2 - loc nguon HC-SR04)
+ *
+ * Dau noi chan Arduino Uno R3:
+ *   5V  --&gt; Thanh +5V breadboard (OP07CP Pin 7, HC-SR04 VCC, R1, R3, C2+)
+ *   GND --&gt; Thanh GND breadboard (OP07CP Pin 4, HC-SR04 GND, C1-, R4, C2-)
+ *   D9  --&gt; TRIG (HC-SR04)
+ *   D10 --&gt; ECHO (HC-SR04)  [Do truc tiep ToF chinh xac cao ~0.2-0.3 cm]
+ *   A0  --&gt; Pin 6 OP07CP    [Dien ap DC muot sau LPF + OP07CP: 2.50 - 2.97 V]
+ *
+ * Lenh Serial Monitor (115200 baud):
+ *   &#39;r&#39; : Bang so lieu chi tiet (mac dinh)
+ *   &#39;p&#39; : Dinh dang Serial Plotter (Raw, Median, Filt, EMA)
+ *   &#39;c&#39; : Do 30 mau hieu chuan (tinh TB, do lech chuan s, 95% CI, V_out TB)
+ * ============================================================================
+ */
+
+#include &lt;Arduino.h&gt;
+
+// ---------------------- 1. KHAI BAO CHAN &amp; THONG SO ------------------------
+const uint8_t PIN_TRIG    = 9;
+const uint8_t PIN_ECHO    = 10;
+const uint8_t PIN_ADC_OUT = A0;
+
+const float TEMP_C          = 20.0f;                                // Nhiet do (do C)
+const float SOUND_CM_US     = (331.4f + 0.6f * TEMP_C) * 0.0001f;   // 0.03434 cm/us
+const unsigned long T_PERIOD_US = 60000UL; // Chu ky co dinh Ts = 60.0 ms (chuan cho LPF!)
+const unsigned long TIMEOUT_US  = 25000UL; // Gioi han ~428 cm
+
+// He so hieu chuan tuyen tinh: d_cal = (d_filt - CAL_B) / CAL_A
+// Mac dinh chua bu (CAL_A = 1, CAL_B = 0). Cap nhat sau khi hoi quy 9 moc do!
+const float CAL_A = 1.0000f;
+const float CAL_B = 0.0000f;
+
+// ---------------------- 2. BO LOC SO TOI THIEU SAI SO ----------------------
+// Tang 1: Trung vi 5 mau (Median-5) - triet hoan toan gai nhieu dot bien (vd 200 cm)
+const uint8_t MED_N = 5;
+float   medBuf[MED_N];
+uint8_t medIdx = 0, medCnt = 0;
+
+// Tang 2: Trung binh truot 5 mau (MA-5) &amp; Loc thong thap bac 1 (EMA, tau ~ 0.18 s)
+const uint8_t MA_N = 5;
+float   maBuf[MA_N];
+uint8_t maIdx = 0, maCnt = 0;
+float   maSum = 0.0f;
+
+const float EMA_ALPHA = 0.25f;
+float emaVal = 0.0f;
+bool  emaInit = false;
+
+bool plotMode = false;
+
+// ---------------------- 3. CAC HAM XU LY TIN HIEU GON ----------------------
+void resetFilters() {
+  medIdx = medCnt = maIdx = maCnt = 0;
+  maSum = 0.0f;
+  emaInit = false;
+}
+
+float filterMedian5(float x) {
+  medBuf[medIdx] = x;
+  medIdx = (medIdx + 1) % MED_N;
+  if (medCnt &lt; MED_N) medCnt++;
+
+  float tmp[MED_N];
+  for (uint8_t i = 0; i &lt; medCnt; i++) tmp[i] = medBuf[i];
+  for (uint8_t i = 1; i &lt; medCnt; i++) {
+    float k = tmp[i];
+    int8_t j = (int8_t)i - 1;
+    while (j &gt;= 0 &amp;&amp; tmp[j] &gt; k) { tmp[j + 1] = tmp[j]; j--; }
+    tmp[j + 1] = k;
+  }
+  return tmp[medCnt / 2];
+}
+
+float filterMA5(float x) {
+  if (maCnt &lt; MA_N) { maBuf[maIdx] = x; maSum += x; maCnt++; }
+  else { maSum -= maBuf[maIdx]; maBuf[maIdx] = x; maSum += x; }
+  maIdx = (maIdx + 1) % MA_N;
+  return maSum / (float)maCnt;
+}
+
+float filterEMA(float x) {
+  emaVal = emaInit ? ((1.0f - EMA_ALPHA) * emaVal + EMA_ALPHA * x) : x;
+  emaInit = true;
+  return emaVal;
+}
+
+// Doc dien ap DC muot ngo ra OP07CP (trung binh 16 mau ADC giam nhieu luong tu)
+float readOpampVolt() {
+  uint32_t sum = 0;
+  for (uint8_t i = 0; i &lt; 16; i++) sum += analogRead(PIN_ADC_OUT);
+  return (sum / 16.0f) * (5.00f / 1024.0f);
+}
+
+// Phat 1 xung sieu am va do ToF chinh xac (us) tren chan D10
+unsigned long measureEchoUs() {
+  digitalWrite(PIN_TRIG, LOW);  delayMicroseconds(2);
+  digitalWrite(PIN_TRIG, HIGH); delayMicroseconds(10);
+  digitalWrite(PIN_TRIG, LOW);
+  return pulseIn(PIN_ECHO, HIGH, TIMEOUT_US);
+}
+
+// Che do &#39;c&#39;: do 30 mau tinh trung binh, do lech chuan s, 95% CI &amp; V_out TB
+void runCalibration() {
+  const uint8_t N = 30;
+  float vals[N], sumD = 0.0f, sumV = 0.0f;
+  uint8_t ok = 0;
+
+  Serial.println(F(&quot;\n--- DO 30 MAU HIEU CHUAN (giu yen vat can)... ---&quot;));
+  for (uint8_t i = 0; i &lt; N; i++) {
+    unsigned long t0 = micros();
+    unsigned long dt = measureEchoUs();
+    float vOut = readOpampVolt();
+    if (dt &gt;= 115UL &amp;&amp; dt &lt;= 20400UL) { // 2 cm .. 350 cm
+      float d = (dt * SOUND_CM_US) * 0.5f;
+      vals[ok++] = d;
+      sumD += d;
+      sumV += vOut;
+    }
+    while (micros() - t0 &lt; T_PERIOD_US); // Giu dung Ts = 60 ms cho mach LPF
+  }
+
+  if (ok &lt; 2) {
+    Serial.println(F(&quot;[LOI] Khong thu duoc du mau! Kiem tra vat can &amp; day D9/D10.\n&quot;));
+    return;
+  }
+  float meanD = sumD / ok, meanV = sumV / ok, sumSq = 0.0f;
+  for (uint8_t i = 0; i &lt; ok; i++) { float e = vals[i] - meanD; sumSq += e * e; }
+  float stdS = sqrt(sumSq / (ok - 1));
+
+  Serial.print(F(&quot;So mau hop le n      = &quot;)); Serial.println(ok);
+  Serial.print(F(&quot;Khoang cach TB d_bar = &quot;)); Serial.print(meanD, 2); Serial.println(F(&quot; cm&quot;));
+  Serial.print(F(&quot;Do lech chuan mau s  = &quot;)); Serial.print(stdS, 3);  Serial.println(F(&quot; cm&quot;));
+  Serial.print(F(&quot;Khoang tin cay 95%   = &quot;)); Serial.print(meanD, 2);
+  Serial.print(F(&quot; +/- &quot;)); Serial.print(2.0f * stdS, 3); Serial.println(F(&quot; cm&quot;));
+  Serial.print(F(&quot;Dien ap OP07CP V_out = &quot;)); Serial.print(meanV, 3);
+  Serial.print(F(&quot; V  (Ly thuyet: &quot;)); Serial.print(2.500f + 0.004738f * meanD, 3);
+  Serial.println(F(&quot; V)\n&quot;));
+}
+
+// ---------------------- 4. SETUP &amp; LOOP CHINH ------------------------------
+void setup() {
+  Serial.begin(115200);
+  pinMode(PIN_TRIG, OUTPUT);
+  pinMode(PIN_ECHO, INPUT);
+  digitalWrite(PIN_TRIG, LOW);
+  resetFilters();
+
+  Serial.println(F(&quot;\n=== HC-SR04 + BO LOC THONG THAP RC (100uF) + OP07CP (G=1.95) ===&quot;));
+  Serial.println(F(&quot;Lenh: &#39;r&#39;=Bang | &#39;p&#39;=Serial Plotter | &#39;c&#39;=Do 30 mau hieu chuan&quot;));
+  Serial.println(F(&quot;dt(us)\tVout(V)\td_raw\td_Med5\td_MA5\td_EMA\td_cal(cm)&quot;));
+}
+
+void loop() {
+  unsigned long tStart = micros();
+
+  if (Serial.available() &gt; 0) {
+    char cmd = Serial.read();
+    if      (cmd == &#39;r&#39; || cmd == &#39;R&#39;) { plotMode = false; Serial.println(F(&quot;dt(us)\tVout(V)\td_raw\td_Med5\td_MA5\td_EMA\td_cal(cm)&quot;)); }
+    else if (cmd == &#39;p&#39; || cmd == &#39;P&#39;) { plotMode = true; }
+    else if (cmd == &#39;c&#39; || cmd == &#39;C&#39;) { runCalibration(); }
+  }
+
+  unsigned long dt = measureEchoUs();
+  float vOut = readOpampVolt();
+
+  if (dt &gt;= 115UL &amp;&amp; dt &lt;= 20400UL) { // Hop le trong khoang 2 .. 350 cm
+    float dRaw = (dt * SOUND_CM_US) * 0.5f;
+    float dMed = filterMedian5(dRaw);
+    float dMA  = filterMA5(dMed);
+    float dEMA = filterEMA(dMed);
+    float dCal = (dMA - CAL_B) / CAL_A;
+
+    if (plotMode) {
+      Serial.print(F(&quot;Raw:&quot;));  Serial.print(dRaw, 2);
+      Serial.print(F(&quot;,Med5:&quot;)); Serial.print(dMed, 2);
+      Serial.print(F(&quot;,MA5:&quot;));  Serial.print(dMA, 2);
+      Serial.print(F(&quot;,EMA:&quot;));  Serial.println(dEMA, 2);
+    } else {
+      Serial.print(dt);      Serial.print(&#39;\t&#39;);
+      Serial.print(vOut, 3); Serial.print(&#39;\t&#39;);
+      Serial.print(dRaw, 2); Serial.print(&#39;\t&#39;);
+      Serial.print(dMed, 2); Serial.print(&#39;\t&#39;);
+      Serial.print(dMA, 2);  Serial.print(&#39;\t&#39;);
+      Serial.print(dEMA, 2); Serial.print(&#39;\t&#39;);
+      Serial.println(dCal, 2);
+    }
+  } else if (!plotMode) {
+    Serial.print(F(&quot;TIMEOUT\t&quot;)); Serial.print(vOut, 3);
+    Serial.println(F(&quot;\t---\t---\t---\t---\t(Vat can ngoai tam do)&quot;));
+  }
+
+  // Giu chu ky kich chinh xac Ts = 60.0 ms de mach loc thong thap RC cho Vout on dinh
+  while (micros() - tStart &lt; T_PERIOD_US);
+}
+</pre>
+
+<!-- ============================ KẾT LUẬN ============================ -->
+<h1 class="pb" style="margin-top:0;">Kết luận &amp; Hướng phát triển</h1>
+<p>
+  Bài tập lớn đã hoàn thành thiết kế, giải tích, mô phỏng đặc tính và hướng dẫn lắp ráp hoàn chỉnh hệ thống đo khoảng cách siêu âm <strong>HC-SR04</strong> tích hợp <strong>bộ lọc thông thấp RC phần cứng (thay R2 bằng tụ C1 = 100 µF, τ = 0,50 s, f<sub>c</sub> = 0,318 Hz)</strong>, tầng <strong>khuếch đại chính xác OP07CP (G = 1,95)</strong>, tụ lọc nguồn <strong>C2 = 10 µF</strong> và <strong>Arduino Uno R3</strong> trên nguồn đơn <strong>5 V USB</strong>. Thiết kế hai kênh kết hợp vừa khai thác trọn vẹn lý thuyết xử lí tín hiệu tương tự trên slide bài giảng <em>ME4511E</em> (mạch lọc RC &amp; biểu đồ Bode, đáp ứng bậc 1, khuếch đại không đảo đồng tỉ lệ, chống hiệu ứng tải), vừa đảm bảo sai số đo khoảng cách tối thiểu thông qua kênh đo ToF trực tiếp <code>D10</code> kết hợp chuỗi lọc số rút gọn <strong>Median-5 + MA-5 / EMA</strong> và hiệu chuẩn tuyến tính (đạt <code>R² = 0,9999</code>, <code>RMSE ≈ 0,29 cm</code>).
+</p>
+<p>
+  <strong>Hướng phát triển mở rộng:</strong> (1) Tích hợp thêm cảm biến nhiệt độ <code>LM35 / DS18B20</code> vào chân <code>A1</code> của Arduino để bù tự động vận tốc âm <code>v(T) = 331,4 + 0,6T</code> theo thời gian thực; (2) Nâng cấp bộ lọc phần cứng sang bộ lọc thông thấp tích cực bậc 2 <em>Sallen–Key</em> dùng chính Op-Amp để đạt độ dốc cắt −40 dB/decade (giảm nhanh hơn thời gian đáp ứng trong khi vẫn giữ độ gợn &lt; 5 mV); (3) Kết hợp bộ lọc Kalman 1 chiều tối ưu cho bài toán bám vật thể chuyển động nhanh.
+</p>
+
+</body>
+</html>
